@@ -9,13 +9,13 @@
     "logo": "./assets/dive_icon.png",
     "developerName": "DIVE Project",
     "displayName": "DIVE",
-    "shortDescription": "状態管理・検証・復旧対応の世界シミュレーション環境。",
-    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEはターンごとの不変履歴、STATEは現在状態の再構成可能な投影を管理します。ターン保存はトランザクション方式で検証し、中断処理の復旧と整合性監査を行います。VOLTは独立した外部スナップショット管理プラグインです。 DIVEは再利用可能なDIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
-    "defaultPrompt": "DIVE v2.2.7 — Dream Interaction & Virtual Experienceを先頭に表示。毎ターンCHRONICLE記録と索引を検証し、ATLASの更新要否と結果を確認・表示してください。30ターンごとにVOLT保存を推奨します。"
+    "shortDescription": "検証済み状態のターン間連携と安全なシミュレーション管理を備えた世界シミュレーション環境。",
+    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEはターンごとの不変履歴、STATEは現在状態の再構成可能な投影を管理します。各ターン前に検証済み状態を読み、保存・更新検証後に次ターンへ戻すループバックを行います。シミュレーション削除は対象IDと明示確認を要求し、VOLTの独立セーブは削除しません。VOLTは独立した外部スナップショット管理プラグインです。DIVEは再利用可能なDIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
+    "defaultPrompt": "DIVE v2.3.0 — Dream Interaction & Virtual Experienceを先頭に表示。各ターン前に検証済みSTATE・関連ATLAS・CHRONICLEを読み、応答後はCHRONICLE保存、ATLAS分類、STATE更新、監査ログを検証してLOOPBACK状態を表示してください。30ターンごとにVOLT保存を推奨します。削除は対象IDのプレビューと明示確認後に行い、VOLTの独立セーブは削除しません。"
   },
   "name": "dive-simulator",
-  "version": "2.2.7",
-  "description": "DIVEは、状態管理・整合性監査・復旧可能なCHRONICLE保存を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
+  "version": "2.3.0",
+  "description": "DIVEは、状態管理・整合性監査・復旧可能なCHRONICLE保存、検証済み状態を次ターンへ戻すループバック、明示確認付きのシミュレーション管理・削除を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
   "author": {
     "name": "DIVE Project"
   },

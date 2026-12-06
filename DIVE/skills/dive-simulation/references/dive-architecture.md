@@ -7,7 +7,7 @@
 - VOLT: independent immutable snapshots and restore operations.
 
 ## Turn transaction
-Allocate idempotent turn key -> prepare journal -> write staging TXT -> readback compare -> promote final immutable TXT -> readback final -> update/readback index -> mark COMPLETE -> update/readback STATE -> evaluate/update ATLAS. A failed CHRONICLE gate blocks turn completion. STATE failure does not erase a verified CHRONICLE record.
+Read verified prior STATE + relevant ATLAS + CHRONICLE -> allocate idempotent turn key -> prepare journal -> write staging TXT -> readback compare -> promote final immutable TXT -> readback final -> update/readback index -> mark COMPLETE -> evaluate/update ATLAS -> rebuild/readback STATE -> append/readback turn audit including loopback status -> feed verified result into the next user turn. A failed CHRONICLE gate blocks turn completion. STATE failure does not erase a verified CHRONICLE record.
 
 ## Recovery
 Scan journal and staging before new turn allocation. Resume only when identity and content match. Never overwrite committed records, invent missing dialogue, or allocate a second turn for the same idempotency key. Ambiguous collisions require review.

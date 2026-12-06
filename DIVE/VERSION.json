@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.2.7",
+  "managed_version": "2.3.0",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
@@ -21,6 +21,8 @@
     "変更履歴はリポジトリルートのCHANGELOG.mdで管理。",
     "起動時に現行プラグインバージョンを表示する案内を追加。",
     "起動・選択・新規作成・プレイ・中断保存・再開の共通チャット疑似UIを追加。",
-    "毎ターンのCHRONICLE検証、ATLAS更新状態、30ターンごとのVOLT保存推奨を追加。"
+    "毎ターンのCHRONICLE検証、ATLAS更新状態、30ターンごとのVOLT保存推奨を追加。",
+    "シミュレーション管理に対象IDと明示確認を伴う削除手順を追加。",
+    "各ターンの開始時に検証済みSTATE/ATLASを読み、保存・更新検証後の状態を次ターンに返すループバックを明文化。"
   ]
 }

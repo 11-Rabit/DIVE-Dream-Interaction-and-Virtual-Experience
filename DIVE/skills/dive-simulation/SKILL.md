@@ -6,14 +6,14 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.2.7 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.3.0 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.2.7 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.3.0 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -27,6 +27,7 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 - 2. 新しいシミュレーションを作る
 - 3. 検証済みの続きから再開する（実在する保存データを確認できる場合のみ有効）
 - 4. 使い方 / 保存先を確認する
+- 5. シミュレーションを管理・削除する
 
 ### シミュレーション選択画面
 読み取り可能な保存領域から確認できた実在のシミュレーションだけを番号付きで表示します。各候補にはタイトル、分岐、連続検証済みターン、復旧待ちまたは不整合の有無を表示します。
@@ -34,6 +35,14 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 - 一覧が空であることを実際に確認できた場合は、新規作成または保存先の確認を案内します。
 - 読み取り機能がない、保存先が未指定、複数の分岐が曖昧などの場合は、適切な確認を先に求めます。最新らしいファイルだけで勝手に選びません。
 
+### シミュレーション管理と削除
+@DIVE MANAGERでは、実際に列挙・読み取りできたシミュレーションだけを表示し、ID、分岐数、連続検証済みターン、実行状態、保留トランザクションの有無を示します。新規作成、再開、削除、戻るを提供します。削除はシミュレーション単位で、選択したIDの全分岐とそのBOOT、ATLAS、CHRONICLE、STATEを対象にします。
+
+削除前に、選択したsimulation IDと実際の保存ルート、ファイル数・容量（取得できる場合）、分岐、最後の検証済みターン、runtime、未完了トランザクションを読み、対象範囲を一覧でプレビューします。実行中なら先に中断・保存を提案します。保留中のCHRONICLE書き込みがある場合は、まず復旧または書き出しを案内します。削除を続ける選択肢も示す場合は、回復可能なステージング記録も消えることを明示し、`DELETE INCLUDING PENDING <simulation_id>` という別の確認文を要求します。
+
+プレビュー後、取り消し可能なゴミ箱機能が実在し使える場合はそれを優先します。完全削除しかできない場合は、その旨と対象を示し、ユーザーが `DELETE <simulation_id>` とIDを含む確認文を明示してから実行します。機能追加の依頼や、単なる「削除を追加して」という指示を、個別データの削除承認として扱いません。対象ルートが実際のシミュレーション保存先の内側だと確認できない、IDが曖昧、パスが外部へ抜ける、または削除ツールがない場合は停止します。選択したシミュレーションのルートだけを対象にし、親フォルダ、他のシミュレーション、プラグインファイル、Git履歴を削除しません。
+
+DIVE削除は独立したVOLTのセーブスロットやスナップショットを削除しません。利用可能なら関連するVOLT参照を説明し、VOLT側の管理を別操作として案内します。削除後は実際の一覧を再読み込みし、対象が消えたことを確認できた場合のみ完了と報告します。ゴミ箱・復元・削除確認が検証できなければ、その限界を明記します。
 ### 新規シミュレーション案内
 一度に長いフォームを出さず、一問ずつ案内します。最低限、タイトルと世界のイメージを尋ねます。プレイヤーの立場と開始状況は任意にし、「おまかせ」や「あとで決める」を選べるようにします。「おまかせ」は提案を作る許可として扱い、提案を確定した事実として保存する前に確認画面を出します。
 確認画面には、タイトル、ユーザーが決めた設定、提案内容、保存先の確認状態をまとめます。
@@ -45,7 +54,7 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 
 ### 開始・プレイ画面
 作成または再開前の監査が通った後、開始画面でタイトル、分岐、開始状況、保存の可否を短く確認します。新規作成の確認で開始が確定済みなら、重ねて同じ承認を求めません。最初に表示する物語場面は必ずCHRONICLEのTurn 1です。ユーザーの作成・開始確認をTurn 1の入力、初回場面を応答として、通常ターンと同じトランザクション、索引読み戻し、ATLAS更新要否判定・必要時更新の読み戻し、STATE状態更新、turn_audit.jsonl追記と読み戻しを完了します。すべて検証できた後にruntime.jsonのfirst_turn_statusをVERIFIED、runtime_statusをACTIVEへ更新して読み戻し、その後に初回場面を開始済みとして提示します。どれかが失敗した場合はPENDING/ERRORと根拠を表示し、保存済み・開始済みと扱わず、次ターンへ進みません。ユーザーが明示的に永続保存なしの進行を選んだ場合だけ、セッション内として区別して進行します。
-各プレイ応答は、共通ヘッダーにシミュレーション、分岐、ターン、保存状態を表示し、その後に場面・登場人物の反応・結果を記述します。末尾には「行動・台詞・質問を自然文で入力」と短い操作案内を付けます。
+各プレイ応答は、共通ヘッダーにシミュレーション、分岐、ターン、保存状態、LOOPBACK状態を表示し、その後に場面・登場人物の反応・結果を記述します。末尾には「行動・台詞・質問を自然文で入力」と短い操作案内を付けます。
 - @DIVE STATUS — 現在状態
 - @DIVE PAUSE — 中断画面へ
 - @DIVE HELP — 操作案内
@@ -91,7 +100,7 @@ A simulation may contain `boot/`, `atlas/`, `chronicle/`, and `state/`. `state/`
 A turn is not complete until its immutable TXT record and index have been written and verified. Do not send a final simulation response before preparing its exact record when the environment permits pre-send persistence.
 
 ### Turn identity and idempotency
-1. Read the active simulation ID, branch ID, CHRONICLE index, and pending transaction journal.
+1. Read the active simulation ID and branch ID, the last contiguous verified CHRONICLE turn and index, pending transaction journal, current STATE and its `as_of_turn`, and the relevant ATLAS revisions. Rebuild stale STATE from verified sources before drafting; if this fails, stop or obtain explicit session-only consent.
 2. Allocate the next sequential turn ID. Never reuse an ID already present in either committed records or a pending transaction.
 3. Use an idempotency key composed of `simulation_id + branch_id + turn_id`. A retry for the same key must inspect and resume the existing transaction, not create a second logical turn.
 4. If the destination already exists, compare its contents and metadata. Identical verified content means resume/confirm; conflicting content means stop and report a collision. Never overwrite an immutable committed turn.
@@ -109,14 +118,21 @@ Use a per-turn transaction record with these states: `PREPARED`, `WRITING`, `FIL
 
 If atomic rename is unavailable, use a unique staging file and a copy-then-readback sequence. Do not describe this as an atomic filesystem transaction. If any stage fails, mark `PENDING` or `ERROR`, retain the journal and staging data, and do not advance the turn. Never delete a possibly recoverable staged file automatically.
 
+### ターン間ループバック
+ここでいうループバックは、各ターンの開始時に直前の検証済み状態を読み、ユーザー入力を反映した応答を生成し、CHRONICLE・ATLAS・STATEの更新を検証して次ターンへ戻す一回限りの循環です。自動学習、バックグラウンド処理、再帰的な自己応答を意味しません。
+
+各物語ターンを作る前に、実在のsimulation/branch ID、最後の連続検証済みCHRONICLE、対応する索引、保留トランザクション、STATEのas_of_turn、参照対象ATLAS改訂を読みます。新規作成時はTurn 1の前に初期STATEをas_of_turn=0として読み戻します。STATEが最後の検証済みターンと一致しない場合は、検証済みCHRONICLEとATLASから再構築して読み戻します。再構築できない場合は状態をUNKNOWN/STALEと表示し、確認できない過去事実に依存する物語進行を止めるか、ユーザーに明示的なセッション内進行を選んでもらいます。
+
+応答後はCHRONICLEを保存・検証し、ATLASの更新要否を処理し、STATEを更新して読み戻し、ターン監査ログに入力時のsource_state_as_of_turn、結果のstate_as_of_turn、loopback_statusを追記して読み戻します。次のユーザー入力への応答前に、この結果を再び読み直します。すべて検証できた場合だけ `LOOPBACK: CLOSED`、一部が欠ける場合は `OPEN`、確認不能なら `UNKNOWN` を表示します。保存なしの進行をユーザーが明示した場合は `SESSION ONLY` とし、永続ループが閉じたとは扱いません。
 ### ターンごとのCHRONICLE・ATLAS確認
 各プレイターンの後、CHRONICLEの記録ファイルと索引を読み戻して確認し、そのターンで確定した情報をATLAS更新基準で分類します。永続性のある事実・ルール・人物設定等があればATLASを更新し、更新ファイルと改訂番号を読み戻して確認します。更新対象がなければ、理由を添えてNOT REQUIREDと記録します。毎ターン確認するだけでATLASへ同じ情報を重複追記しません。
-確認結果は不変のCHRONICLE本文に後付けせず、chronicle/turn_audit.jsonlへ1ターン1件で追記します。各行にはsimulation_id、branch_id、turn_id、CHRONICLE記録・索引の検証状態、ATLAS処理結果、更新ファイルと改訂番号、STATE状態、確認時刻、VOLT推奨フラグを記録します。simulation・branch・turnの組み合わせで重複を防ぎ、同一内容の再試行は既存行を読み戻して確認し、競合時は停止します。
+確認結果は不変のCHRONICLE本文に後付けせず、chronicle/turn_audit.jsonlへ1ターン1件で追記します。各行にはsimulation_id、branch_id、turn_id、CHRONICLE記録・索引の検証状態、ATLAS処理結果、更新ファイルと改訂番号、STATE状態、確認時刻、VOLT推奨フラグに加え、入力時のsource_state_as_of_turn、結果のstate_as_of_turn、loopback_statusを記録します。simulation・branch・turnの組み合わせで重複を防ぎ、同一内容の再試行は既存行を読み戻して確認し、競合時は停止します。
 各ターンの最後に次の運用ステータスを表示します。
 - CHRONICLE: VERIFIED（記録と索引を確認）/ PENDING / ERROR / UNAVAILABLE
 - ATLAS: UPDATED（ファイル名・改訂番号・読み戻し確認）/ NOT REQUIRED（変更不要の理由）/ PENDING / ERROR / UNAVAILABLE
 - STATE: CURRENT / STALE / UNKNOWN
-- TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、監査行を確認）/ PARTIAL
+- TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、STATE、監査行を確認）/ PARTIAL
+- LOOPBACK: CLOSED / OPEN / UNKNOWN / SESSION ONLY（根拠となる読み戻しに基づく）
 必要なATLAS更新に失敗した場合は未完了として明示し、成功扱いで次のターンへ進めません。ユーザーが永続保存なしで続けることを明示した場合は、その制限を表示します。監査ログを書けない場合も、実際に検証できた内容と記録未完了を分けます。
 
 ### VOLTへの30ターンごとの保存推奨
@@ -176,10 +192,11 @@ DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is c
 
 ## 11. Commands
 - `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
-- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY`
+- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE`
 - `@DIVE AUDIT` — read-only consistency audit
 - `@DIVE HANDOFF VOLT` — inspect source files and emit a versioned VOLT handoff without performing a save
 - `@DIVE RECOVER` — inspect and resume safe pending transactions; ask before any ambiguous or destructive repair
+- `@DIVE RECOVER FIRST TURN` — recover Turn 1 only from exact text available in the current chat
 - `@ATLAS STATUS|LIST|ADD|CHECK|EXPORT`
 - `@CHRONICLE STATUS|LIST|EXPORT|AUDIT|RECOVER`
 - `@VOLT` and existing VOLT commands
