@@ -1,0 +1,17 @@
+{
+  "name": "DIVE",
+  "full_name": "Dream Interaction & Virtual Experience",
+  "version": "1.0.0",
+  "source_version": "2.0.0",
+  "version_status": "new_repository_baseline",
+  "versioning_scheme": "MAJOR.MINOR.PATCH",
+  "internal_functions": [
+    "CHRONICLE",
+    "ATLAS"
+  ],
+  "notes": [
+    "The managed version is the starting point for this repository's new history.",
+    "The source version is provenance only.",
+    "Do not infer or invent missing historical releases."
+  ]
+}

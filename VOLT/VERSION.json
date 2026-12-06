@@ -1,0 +1,15 @@
+{
+  "name": "VOLT",
+  "full_name": "Virtual Operational Log & Timeline",
+  "meaning": "Virtual-world operation records and timeline management",
+  "version": "1.0.0",
+  "source_version": "1.1.0",
+  "version_status": "new_repository_baseline",
+  "versioning_scheme": "MAJOR.MINOR.PATCH",
+  "notes": [
+    "VOLT is versioned independently from DIVE.",
+    "The managed version is the starting point for this repository's new history.",
+    "The source version is provenance only.",
+    "Do not infer or invent missing historical releases."
+  ]
+}
