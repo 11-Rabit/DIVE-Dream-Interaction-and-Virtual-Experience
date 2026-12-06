@@ -6,7 +6,17 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.2 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.3 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+## 各応答の必須ターンロック（会話の長さに関係なく適用）
+進行中シミュレーションでは、**ユーザーの各メッセージを受け取るたび、回答を作る前に**この節を実行します。会話が長い、直前に保存した記憶がある、要約が挟まった、メッセージが短い、物語が続いている、といった理由で省略してはいけません。
+
+1. 実際の保存先からアクティブなsimulation/branch、`save_mode`、CHRONICLE索引と最後の記録、pending transaction、turn audit、STATEの`resume_capsule`を読み、次に使うターンIDを確定します。会話中のターン番号や自分の過去の「保存した」という発言は使いません。
+2. 明示的なDIVEコマンド・管理操作・シミュレーション外の質問は物語ターンと区別します。それ以外の通常入力は物語入力として扱います。物語本文を一文でも返すなら必ず物語ターンとして記録します。分類が曖昧なら物語を返さず確認します。
+3. 物語ターンは入力と応答を1つの冪等トランザクションとしてCHRONICLEに書き、記録・索引・監査行を読み戻して照合します。長文や会話内の複数行動を、理由なく保存対象から落としたり分割したりしません。
+4. 検証済みターン、次ターンID、保留状態、STATE参照先を`resume_capsule`へ書いて読み戻します。CHRONICLEと必要な更新が検証されるまで物語応答をユーザーに返しません。
+5. 成功時だけ `AUTO-SAVE: VERIFIED — <turn_id> (<relative_path>)` を表示します。書込み・読み戻し・監査に失敗した場合は `AUTO-SAVE: FAILED` と未完了IDを表示して停止します。SESSION ONLYはユーザーが明示選択した場合だけで、永続保存済みとは表示しません。
+
+このゲートは起動時だけの手順ではなく、進行中シミュレーションの**毎回の応答に対する必須条件**です。直近のCHRONICLE記録を確認できない環境では、推測で続けず、保存先の再接続またはユーザーによる明示的なSESSION ONLY選択を案内します。
 ## 長い会話・再開時の保存ガード
 会話履歴や過去のアシスタント発言は保存証拠ではありません。長い会話の続き、チャット再開、会話要約後、または直近の保存状況に確信がないときは、物語を返す前に実ファイルからsave_mode、CHRONICLE索引、最後の記録、pending transaction、STATE、turn_auditを読み直します。保存済みターン番号を会話だけから推測しません。
 
@@ -17,7 +27,7 @@ DIVE is a user-led simulation environment, not a background service. Perform rea
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.2 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.3 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -113,7 +123,7 @@ A simulation may contain `boot/`, `atlas/`, `chronicle/`, and `state/`. `state/`
 
 ## 3. CHRONICLE transactional turn gate
 ### 自動保存は既定で有効
-シミュレーションの進行中、ユーザーの通常の自然文入力（行動・台詞・場面への返答・物語上の質問）は、毎回自動で1つの物語ターンとして処理します。ユーザーが保存コマンドや保存指示を出すのを待ってはいけません。`AUTO_PERSISTENT`が既定で、各物語ターンの正確な入力と応答を自動でCHRONICLEへ保存します。ターンごとの保存許可も求めません。
+シミュレーションの進行中、ユーザーの各メッセージを毎回ターンロックに通します。明示的な管理操作やシミュレーション外の質問を除く通常入力は1つの物語ターンとして自動処理し、物語の応答を少しでも返す場合は必ずその入力・応答をCHRONICLEへ記録します。ユーザーが保存コマンドや保存指示を出すのを待ってはいけません。会話の長さにかかわらず省略禁止です。`AUTO_PERSISTENT`が既定で、各物語ターンの正確な入力と応答を自動でCHRONICLEへ保存します。ターンごとの保存許可も求めません。
 
 `@DIVE STATUS`、`HELP`、保存先診断、ガイド、訂正、分岐、削除・復元、明示的な管理操作は物語ターンではなく、CHRONICLEのターンIDを消費しません。ユーザーが管理操作と物語上の行動を同時に指示した場合は、行動ターンを先に通常どおり自動保存して検証してから管理操作へ進みます。`@DIVE PAUSE`のみは新しい物語ターンを作りません。
 
@@ -187,7 +197,7 @@ Required top-level fields:
 
 For each character, track only known/used fields: identity, current location, current activity/status, relevant inventory, relationships, goals, and knowledge. Keep `character_knowledge` separate from `objective_world_facts`. Every nontrivial state value must carry provenance (`ATLAS`, `CHRONICLE turn`, `USER`, or `INFERENCE`) and certainty. Use `UNKNOWN` rather than guessing. Do not add new gameplay parameters without user authorization.
 
-Update STATE only after the corresponding CHRONICLE record is verified and any required ATLAS update is verified. Build the projection from the last verified projection plus newly committed records, or rebuild from source records if the projection is missing/stale. Write a new revision, read it back, then update its pointer/manifest. If projection update fails, keep CHRONICLE intact and report `STATE: STALE`; never roll back a valid turn record to hide the error.
+Update STATE only after the corresponding CHRONICLE record is verified and any required ATLAS update is verified. Refresh and read back the compact `resume_capsule` on every completed narrative turn, including active simulation/branch, verified turn, next turn ID, pending transaction status, and STATE/ATLAS source revisions. Build the projection from the last verified projection plus newly committed records, or rebuild from source records if the projection is missing/stale. Write a new revision, read it back, then update its pointer/manifest. If projection update fails, keep CHRONICLE intact and report `STATE: STALE`; never roll back a valid turn record to hide the error.
 
 ## 6. ATLAS update gate
 After CHRONICLE verification, classify durable facts. Update ATLAS only for durable world facts, rules, stable character facts, relationships, source verification, or corrections. Transient position/action changes belong in CHRONICLE and STATE, not automatically in ATLAS. Preserve source labels `OFFICIAL`, `USER_DEFINED`, `PROVISIONAL`, `INFERENCE`, and `UNKNOWN`. Verify every changed file by reading it back.
