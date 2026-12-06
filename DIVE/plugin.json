@@ -1,8 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "author": {
-    "name": "DIVE Project",
-    "email": "redacted@example.invalid"
+    "name": "DIVE Project"
   },
   "description": "DIVEは、初回設定・ホーム画面・シミュレーション管理を備えた世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、毎ターンの記録保存を必須とします。VOLTは独立した外部セーブ／ロードシステムです。",
   "keywords": [
@@ -17,12 +16,15 @@
     "ホーム画面"
   ],
   "name": "dive-simulator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "skills": "./skills",
   "extensions": {
     "com.openai": {
       "interface": {
-        "capabilities": [],
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
         "category": "Other",
         "composerIcon": "./assets/dive_icon.png",
         "logo": "./assets/dive_icon.png",

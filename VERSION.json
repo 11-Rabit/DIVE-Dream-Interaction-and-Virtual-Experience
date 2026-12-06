@@ -4,12 +4,12 @@
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "components": {
     "DIVE": {
-      "managed_version": "1.0.0",
+      "managed_version": "1.0.1",
       "source_version": "2.0.0",
       "source_version_note": "入手できた元資料に記載されていたバージョン。新しいリポジトリでの管理開始バージョンとは異なる。"
     },
     "VOLT": {
-      "managed_version": "1.0.0",
+      "managed_version": "1.0.1",
       "source_version": "1.1.0",
       "source_version_note": "入手できた元資料に記載されていたバージョン。新しいリポジトリでの管理開始バージョンとは異なる。"
     }
