@@ -1,3 +1,3 @@
 # VOLT Data Model
 
-This file mirrors the canonical model in `skills/volt/references/data_model.md` for compatibility with the legacy reference path. See that file for manifest, snapshot, transaction journal, operation log, and integrity rules.
+This legacy reference path points to the canonical model at skills/volt/references/data_model.md. That model defines named save slots, immutable generations, verified save summaries, transaction journals, operation logs, and integrity rules.

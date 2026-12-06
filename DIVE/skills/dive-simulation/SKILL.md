@@ -6,14 +6,14 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.2.5 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.2.6 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.2.5 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.2.6 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -107,6 +107,19 @@ Use a per-turn transaction record with these states: `PREPARED`, `WRITING`, `FIL
 
 If atomic rename is unavailable, use a unique staging file and a copy-then-readback sequence. Do not describe this as an atomic filesystem transaction. If any stage fails, mark `PENDING` or `ERROR`, retain the journal and staging data, and do not advance the turn. Never delete a possibly recoverable staged file automatically.
 
+### ターンごとのCHRONICLE・ATLAS確認
+各プレイターンの後、CHRONICLEの記録ファイルと索引を読み戻して確認し、そのターンで確定した情報をATLAS更新基準で分類します。永続性のある事実・ルール・人物設定等があればATLASを更新し、更新ファイルと改訂番号を読み戻して確認します。更新対象がなければ、理由を添えてNOT REQUIREDと記録します。毎ターン確認するだけでATLASへ同じ情報を重複追記しません。
+確認結果は不変のCHRONICLE本文に後付けせず、chronicle/turn_audit.jsonlへ1ターン1件で追記します。各行にはsimulation_id、branch_id、turn_id、CHRONICLE記録・索引の検証状態、ATLAS処理結果、更新ファイルと改訂番号、STATE状態、確認時刻、VOLT推奨フラグを記録します。simulation・branch・turnの組み合わせで重複を防ぎ、同一内容の再試行は既存行を読み戻して確認し、競合時は停止します。
+各ターンの最後に次の運用ステータスを表示します。
+- CHRONICLE: VERIFIED（記録と索引を確認）/ PENDING / ERROR / UNAVAILABLE
+- ATLAS: UPDATED（ファイル名・改訂番号・読み戻し確認）/ NOT REQUIRED（変更不要の理由）/ PENDING / ERROR / UNAVAILABLE
+- STATE: CURRENT / STALE / UNKNOWN
+- TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、監査行を確認）/ PARTIAL
+必要なATLAS更新に失敗した場合は未完了として明示し、成功扱いで次のターンへ進めません。ユーザーが永続保存なしで続けることを明示した場合は、その制限を表示します。監査ログを書けない場合も、実際に検証できた内容と記録未完了を分けます。
+
+### VOLTへの30ターンごとの保存推奨
+シミュレーションの各分岐で、監査ログ上の完了済みターン数を数えます。30、60、90ターンなど30ターンごとの節目に達したら、そのターンの確認後にVOLTへの外部セーブを推奨します。CHRONICLE未確認、ATLAS必須更新中、監査行未確認のターンは数えません。古い記録の件数を確かめられない場合、節目を推測せず「推奨時期を判定できない」と表示します。
+推奨は通知のみで、VOLT保存を自動実行したり、保存済みと記録したりしません。案内には対象シミュレーション、分岐、検証済みターンを示します。必要に応じて「@DIVE HANDOFF VOLTでJSONを作成し、VOLTのチャットで保存スロットを選んでください」と案内します。DIVEとVOLTがチャットや保存領域を共有すると仮定しません。ユーザーがその節目の推奨を不要とした場合は閉じ、次の30ターン節目まで繰り返しません。
 ## 4. CHRONICLE recovery
 At startup, continue, or audit, scan the transaction journal and staging area before allocating a new turn.
 - `PREPARED` / `WRITING`: inspect staging and final destinations; resume only if the idempotency key and content match.
@@ -146,9 +159,11 @@ On `@DIVE`, `@DIVE CONTINUE`, and `@DIVE STATUS`, inspect actual files where ava
 6. Rebuild stale STATE only from verified sources; otherwise mark it stale.
 7. Report the verified resume turn, unresolved gaps, pending transactions, and whether continuation is safe.
 
-Add `@DIVE AUDIT` / `@CHRONICLE AUDIT` to perform a read-only consistency report by default. It must not modify or repair files unless the user explicitly requests repair. Audit fields: simulation/branch IDs, contiguous verified range, missing/duplicate turns, pending transactions, index mismatches, ATLAS inventory/revisions, STATE freshness, and unresolved conflicts. Distinguish `VERIFIED`, `WARNING`, `INCOMPLETE`, and `ERROR`.
+Add `@DIVE AUDIT` / `@CHRONICLE AUDIT` to perform a read-only consistency report by default. It must not modify or repair files unless the user explicitly requests repair. Audit fields: simulation/branch IDs, contiguous verified range, missing/duplicate turns, pending transactions, index mismatches, per-turn closeout ledger coverage, ATLAS inventory/revisions and update outcomes, STATE freshness, and unresolved conflicts. Distinguish `VERIFIED`, `WARNING`, `INCOMPLETE`, and `ERROR`.
 
 ## 8. VOLT handoff
+When available, include chronicle/turn_audit.jsonl as a relative entry in the CHRONICLE references, with its actual verification status. This lets VOLT preserve the per-turn Chronicle and ATLAS closeout evidence in its snapshot.
+
 Before handing off to VOLT, emit a `DIVE-VOLT-HANDOFF/1.0` JSON object that conforms to `references/dive-volt-handoff-v1.schema.json`. Include the exact simulation and branch IDs; CHRONICLE contiguous verified turn, index status, gaps, duplicates, pending transaction IDs, and relative record references; ATLAS file revisions; STATE freshness and source references; BOOT revision; warnings; and omissions. Set `overall_status` to `READY` only when all required source checks pass, `DEGRADED` for explicitly disclosed incomplete but usable state, and `BLOCKED` when safe SAVE preflight cannot pass. Use `null` or `UNKNOWN` for unavailable values; never infer them. Do not include full transcripts, secrets, personal data, or absolute local paths. Present the JSON as a copyable block or save the same JSON as a handoff file when the available storage permits. A handoff summarizes evidence; it does not substitute for VOLT's own validation of files it can access. VOLT must not snapshot an unverified turn as complete.
 
 ## 9. Existing DIVE behavior retained
