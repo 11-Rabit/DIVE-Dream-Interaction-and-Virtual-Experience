@@ -1,0 +1,19 @@
+{
+  "kit": "DIVE_VOLT_ChatGPT_Plugin_Creation_Kit",
+  "purpose": "Create/register separate ChatGPT plugins for DIVE and VOLT",
+  "plugins": [
+    {
+      "name": "DIVE",
+      "version": "1.0.0",
+      "archive": "プラグイン登録用ZIP/DIVE_1.0.0.zip",
+      "source_version": "2.0.0"
+    },
+    {
+      "name": "VOLT",
+      "version": "1.0.0",
+      "archive": "プラグイン登録用ZIP/VOLT_1.0.0.zip",
+      "source_version": "1.1.0"
+    }
+  ],
+  "note": "Each archive contains exactly one plugin; do not combine them for plugin creation."
+}
