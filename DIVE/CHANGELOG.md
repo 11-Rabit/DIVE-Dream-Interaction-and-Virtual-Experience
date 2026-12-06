@@ -1,11 +1,11 @@
-# DIVE Changelog
+# DIVE 変更履歴
 
 ## [1.0.0] - 2026-12-06
 
-### Added
-- Registered the currently available DIVE reconstruction as the initial repository baseline.
+### 追加
+- 現時点で入手できるDIVEの再構成データを、リポジトリの初期登録として管理開始。
 
-### Notes
-- Available source materials carried the version label 2.0.0.
-- The 1.0.0 label begins a new repository-managed history; it is not a claim about the original release history.
-- Runtime behavior remains subject to verification in the target environment.
+### 補足
+- 入手できた元資料に記載されていたバージョンは2.0.0です。
+- 1.0.0は新しいリポジトリでの管理開始バージョンであり、過去の正式リリース番号を示すものではありません。
+- 実際の動作は対象環境での検証が必要です。

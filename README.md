@@ -1,47 +1,47 @@
 # DIVE
 **Dream Interaction & Virtual Experience**
 
-DIVE is a simulation environment for managing interactive virtual experiences. This repository is the development and version-control home for DIVE and its companion system, VOLT.
+DIVEは、対話型の仮想体験やシミュレーションを管理するシステムです。このリポジトリでは、DIVE本体と関連システムであるVOLTの開発・管理・バージョン管理を行います。
 
-## Components
+## システム構成
 
-- **DIVE**: The simulation system, including initialization, the home environment, and simulation management.
-- **CHRONICLE**: An internal DIVE function for recording simulation turns. The intended record is a separate `.txt` file for each turn.
-- **ATLAS**: An internal DIVE function for organizing simulation settings, reference materials, world information, and related files.
-- **VOLT**: A separate save, load, and timeline-management system for DIVE simulation states.
+- **DIVE**：シミュレーション本体です。初期設定、ホーム画面、シミュレーションの管理を担います。
+- **CHRONICLE**：DIVE内部の記録機能です。シミュレーションの各ターンを、個別のテキストファイル（`.txt`）として保存することを想定しています。
+- **ATLAS**：DIVE内部の資料管理機能です。シミュレーションの設定、世界観、参考資料などを整理・管理します。
+- **VOLT**：DIVEとは独立したセーブ・ロード・タイムライン管理システムです。
 
-CHRONICLE and ATLAS are DIVE functions. They are not separate plugins in this repository's conceptual architecture. VOLT is maintained and versioned independently from DIVE.
+CHRONICLEとATLASはDIVE内部の機能であり、独立したプラグインとしては扱いません。VOLTはDIVEとは別にバージョン管理します。
 
-## Initial repository baseline
+## 初回登録バージョン
 
-| Component | Repository baseline | Previous source version |
+| システム | GitHubでの管理開始バージョン | 元データのバージョン |
 |---|---:|---:|
 | DIVE | 1.0.0 | 2.0.0 |
 | VOLT | 1.0.0 | 1.1.0 |
 
-The repository baseline is a new, honest starting point for version control. It does **not** claim that the previous source versions were 1.0.0, nor does it reconstruct unavailable historical releases. The previous version numbers are retained only as provenance.
+ここに記載した1.0.0は、このリポジトリで新たに管理を始めるための初期バージョンです。元データが過去に1.0.0だったという意味ではありません。元データのバージョン番号は由来情報として記録しています。
 
-## Repository contents
+## フォルダ構成
 
-- `DIVE/`: DIVE plugin files and component-specific documentation.
-- `VOLT/`: VOLT plugin files and component-specific documentation.
-- `DOCUMENTATION/`: Project-level design notes, status, and operating documentation.
-- `RELEASES/`: Release notes and packaged release artifacts, when created.
+- `DIVE/`：DIVEのファイルと関連資料
+- `VOLT/`：VOLTのファイルと関連資料
+- `DOCUMENTATION/`：プロジェクト全体の設計資料・運用資料
+- `RELEASES/`：リリースノートや配布用ファイル
 
-Only create or populate folders when there are actual files to place in them.
+実際に登録するファイルがあるフォルダから使用し、空のフォルダを無理に作る必要はありません。
 
-## Versioning
+## バージョン管理
 
-DIVE and VOLT have independent version numbers. Versions follow the general `MAJOR.MINOR.PATCH` format:
+DIVEとVOLTは、それぞれ独立したバージョン番号で管理します。基本的には `MAJOR.MINOR.PATCH` 形式を使用します。
 
-- `PATCH`: fixes and small corrections that do not add a feature.
-- `MINOR`: backward-compatible functionality additions.
-- `MAJOR`: significant changes that may break compatibility or alter core behavior.
+- **PATCH**：既存機能の不具合修正や小さな修正
+- **MINOR**：既存機能との互換性を保った機能追加
+- **MAJOR**：互換性に影響する大規模な変更
 
-Every release must describe what actually changed. Do not add retrospective entries for releases that cannot be verified.
+変更履歴には、実際に行った変更だけを記録します。確認できない過去のバージョンやリリース履歴を推測で作成しません。
 
-## Current status
+## 現在の状態
 
-This repository baseline is a reconstructed working starting point based on the available plugin materials. It is not a byte-for-byte recovery of an unavailable original archive. Features must be tested in the target environment before being described as verified or fully operational.
+このリポジトリは、現時点で入手できるプラグイン資料などを基に再構成したものを、新しい管理履歴の起点としています。入手できなかった原本ZIPの完全な複製ではありません。各機能の動作は、対象環境で実際にテストするまで「検証済み」とは扱いません。
 
-See `DOCUMENTATION/PROJECT_STATUS.md` for provenance and verification notes.
+詳しくは `DOCUMENTATION/PROJECT_STATUS.md` を確認してください。

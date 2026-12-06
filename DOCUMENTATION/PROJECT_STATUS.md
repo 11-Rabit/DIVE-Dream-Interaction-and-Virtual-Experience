@@ -1,57 +1,57 @@
-# Project Status and Provenance
+# プロジェクトの状態と由来情報
 
-## Repository baseline
+## リポジトリの管理開始バージョン
 
-The repository begins its managed history with:
+このリポジトリでは、次のバージョンから新しい管理履歴を開始します。
 
-- DIVE 1.0.0
-- VOLT 1.0.0
+- DIVE：1.0.0
+- VOLT：1.0.0
 
-These are repository baseline versions chosen because the original complete source archives and a verifiable historical release chain are unavailable.
+元データの完全な原本と、検証可能な過去のリリース履歴が揃っていないため、現在入手できる状態を新しい管理履歴の起点とします。
 
-## Source provenance
+## 元データのバージョン情報
 
-The available reconstruction materials identify the previous source labels as:
+入手できた再構成資料に記載されていた元データのバージョンは次のとおりです。
 
-- DIVE: 2.0.0
-- VOLT: 1.1.0
+- DIVE：2.0.0
+- VOLT：1.1.0
 
-These labels are retained as provenance. They must not be confused with the new repository-managed versions.
+これらは由来情報です。新しいリポジトリでの管理開始バージョンとは区別してください。
 
-## Reconstruction limitations
+## 再構成データについて
 
-The current materials are a reconstruction based on available plugin definitions, skill text, references, and assets. They are not a byte-for-byte copy of the original complete plugin archives. Do not claim exact recovery of unavailable files or historical releases.
+現在のファイル群は、入手できたプラグイン定義、スキル本文、参考資料、画像などを基に再構成したものです。入手できなかった元のプラグインZIPを、完全かつ同一の内容で復元したものではありません。
 
-## Verification policy
+## 動作確認の方針
 
-A feature is verified only after its behavior has been tested in the target environment and the resulting artifacts have been inspected.
+機能は、対象環境で実際にテストし、生成されたファイルや結果を確認した場合に限り「検証済み」とします。
 
-### CHRONICLE
-1. Start a test simulation in DIVE.
-2. Submit a uniquely identifiable test message.
-3. Check the status report.
-4. Open the actual saved `.txt` turn file and inspect its turn number, dialogue, response, and events.
-5. Submit another turn and confirm that a new file is created while the earlier file remains.
-6. If the actual files cannot be inspected, record the result as unverified.
+### CHRONICLEの確認手順
+1. DIVEでテスト用シミュレーションを開始します。
+2. 他の発言と区別できるテストメッセージを送ります。
+3. CHRONICLEのステータスを確認します。
+4. 実際に保存された `.txt` ファイルを開き、ターン番号、発言、AIの返答、出来事が記録されているか確認します。
+5. 次のターンを進め、新しいファイルが作成され、前のファイルも残っていることを確認します。
+6. 実ファイルを確認できない場合は「未検証」とします。
 
-### ATLAS
-1. Initialize a test simulation with known settings and reference materials.
-2. Inspect the files created for those settings and materials.
-3. Change one setting and confirm that the relevant file is updated correctly.
-4. Confirm that unrelated records are preserved.
-5. Do not mark external references as verified unless the source material was actually checked.
+### ATLASの確認手順
+1. 既知の設定と参考資料を登録して、テスト用シミュレーションを初期化します。
+2. 設定や資料を管理するファイル群が作成されたことを確認します。
+3. 設定を一つ変更し、該当するファイルが正しく更新されることを確認します。
+4. 関係のない記録が保持されていることを確認します。
+5. 参考資料の原文を実際に確認していない場合、その資料を「確認済み」と扱いません。
 
-### VOLT
-1. Create a test save and inspect the resulting save artifacts and manifest.
-2. Create a later state and a named restore point.
-3. Confirm that loading identifies the target and explains the impact on later progress.
-4. Confirm that no load occurs without explicit user approval.
-5. Verify the restored state and operation log after the load.
-6. Do not mark save/load as verified based only on a status message.
+### VOLTの確認手順
+1. テスト用セーブを作成し、セーブファイルとマニフェストを確認します。
+2. その後の状態を作り、名前付きの復元地点を作成します。
+3. ロード対象と、後続の進行に与える影響が事前に説明されることを確認します。
+4. ユーザーの明示的な承認なしにロードされないことを確認します。
+5. ロード後の状態と操作履歴を確認します。
+6. ステータス表示だけでセーブ・ロードを検証済みとしません。
 
-## Change history policy
+## 変更履歴の管理方針
 
-- Record only changes that actually occurred.
-- Do not fabricate older versions, release dates, commits, tests, or verification results.
-- Keep DIVE and VOLT version numbers independent.
-- Document compatibility-impacting changes clearly.
+- 実際に行った変更だけを記録します。
+- 確認できない過去のバージョン、リリース日、コミット、テスト結果を作成しません。
+- DIVEとVOLTは独立してバージョン管理します。
+- 互換性に影響する変更は、その影響を明記します。

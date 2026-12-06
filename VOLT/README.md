@@ -1,21 +1,21 @@
 # VOLT
 
-**Full name:** Virtual Operational Log & Timeline  
-**Meaning:** Virtual-world operation records and timeline management  
-**Repository-managed version:** 1.0.0  
-**Available source version:** 1.1.0
+- **正式名称**：Virtual Operational Log & Timeline
+- **名称の意味**：仮想世界の運用記録と時系列管理
+- **GitHubでの管理開始バージョン**：1.0.0
+- **元データのバージョン**：1.1.0
 
-VOLT is a system separate from DIVE. It manages save points, loading, generations, named restore points, branches, comparisons, validation, manifests, and an append-only operation log.
+VOLTは、DIVEとは独立したセーブ・ロード・タイムライン管理システムです。セーブデータ、ロード、世代管理、名前付き復元地点、分岐、比較、検証、マニフェスト、追記型の操作履歴などを管理します。
 
-## Safety and integrity principles
+## データ保護の基本方針
 
-- Identify the exact save point before loading.
-- Before a load, explain the differences from the current state and which later progress may be lost or displaced.
-- Execute a load only after explicit user confirmation.
-- Do not silently merge branches.
-- Confirm that save/load artifacts were actually written and can be read.
-- Report failures or unverified operations honestly.
+- ロードする前に、対象となるセーブデータを特定します。
+- 現在の状態との差分と、ロードによって失われる可能性がある後続の進行を事前に説明します。
+- ユーザーの明示的な確認を得る前にロードを実行しません。
+- 分岐した履歴を、確認なしに自動統合しません。
+- セーブ・ロードの実行後は、実際のファイルが作成・更新され、読み込めることを確認します。
+- 失敗した操作や未検証の操作を、成功したものとして報告しません。
 
-## Verification status
+## 動作確認について
 
-These are the system's intended responsibilities and integrity rules. They do not prove that every operation is implemented or tested in a given environment.
+ここに記載した内容はVOLTの設計上の役割とデータ保護方針です。すべての機能が実装済み、または検証済みであることを保証するものではありません。

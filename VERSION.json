@@ -6,13 +6,13 @@
     "DIVE": {
       "managed_version": "1.0.0",
       "source_version": "2.0.0",
-      "source_version_note": "Version label found in the available source/reconstruction materials; not the new repository baseline."
+      "source_version_note": "入手できた元資料に記載されていたバージョン。新しいリポジトリでの管理開始バージョンとは異なる。"
     },
     "VOLT": {
       "managed_version": "1.0.0",
       "source_version": "1.1.0",
-      "source_version_note": "Version label found in the available source/reconstruction materials; not the new repository baseline."
+      "source_version_note": "入手できた元資料に記載されていたバージョン。新しいリポジトリでの管理開始バージョンとは異なる。"
     }
   },
-  "history_policy": "Start repository history from the current available baseline. Do not invent missing historical releases."
+  "history_policy": "リポジトリの履歴は、現在入手できる状態を起点として開始する。確認できない過去のリリース履歴は作成しない。"
 }

@@ -10,8 +10,8 @@
     "ATLAS"
   ],
   "notes": [
-    "The managed version is the starting point for this repository's new history.",
-    "The source version is provenance only.",
-    "Do not infer or invent missing historical releases."
+    "1.0.0は、このリポジトリで新たに管理を始めるためのバージョン。",
+    "元データのバージョン2.0.0は由来情報として記録。",
+    "確認できない過去のリリース履歴は作成しない。"
   ]
 }

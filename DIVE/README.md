@@ -1,18 +1,18 @@
 # DIVE
 
-**Full name:** Dream Interaction & Virtual Experience  
-**Repository-managed version:** 1.0.0  
-**Available source version:** 2.0.0
+- **正式名称**：Dream Interaction & Virtual Experience
+- **GitHubでの管理開始バージョン**：1.0.0
+- **元データのバージョン**：2.0.0
 
-DIVE is the simulation system. It provides the initialization flow, home environment, and simulation management.
+DIVEはシミュレーション本体です。初期設定、ホーム画面、シミュレーションの管理環境を提供します。
 
-## Internal functions
+## 内部機能
 
-- **CHRONICLE**: Records simulation progression. The intended behavior is to create a distinct text (`.txt`) record for each turn, preserving the turn's dialogue and events. A status message alone is not proof that a file was saved; the actual files must be inspected.
-- **ATLAS**: Organizes simulation settings and reference materials into managed files. It is initialized when a simulation is set up and updated when relevant settings or reference data change. It should not be rebuilt from scratch every turn.
+- **CHRONICLE**：シミュレーションの進行記録を管理します。各ターンについて、発言や出来事を個別の `.txt` ファイルに保存することを想定しています。ステータス表示だけでは保存の証明になりません。実際に作成されたファイルを開いて確認してください。
+- **ATLAS**：シミュレーションの設定や参考資料を整理・管理します。シミュレーション開始時に必要なファイル群を作成し、設定や資料に変更があった場合に該当ファイルを更新します。毎ターンすべてのファイルを作り直すものではありません。
 
-CHRONICLE and ATLAS are internal DIVE functions, not independently versioned plugins.
+CHRONICLEとATLASはDIVE内部の機能であり、独立したプラグインとしては扱いません。
 
-## Verification status
+## 動作確認について
 
-The design intent above is not, by itself, proof of runtime behavior. Verify actual file creation and persistence in the target environment before marking either function as operational.
+ここに記載した内容は設計上の役割です。実際の環境で動作確認を行い、保存されたファイルなどを確認するまでは、動作済み・検証済みと断定しません。
