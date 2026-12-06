@@ -4,6 +4,8 @@
 `SIMULATIONS/<simulation_id>_<slug>/{boot,atlas,chronicle,state}/`
 VOLT remains in independent storage, never inside a simulation root.
 
+## Boot runtime status
+boot/runtime.json is a small operational marker separate from world facts. Fields: schema_version, simulation_id, active_branch_id, runtime_status (ACTIVE or PAUSED), revision, updated_at, paused_at_turn (nullable), paused_at (nullable). Update it only after verifying the relevant CHRONICLE state, then read it back. It does not replace CHRONICLE or STATE. Existing simulations without this file remain readable; display runtime status as UNKNOWN until confirmed.
 ## CHRONICLE record
 One immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`.
 Required: simulation ID, branch ID, turn ID, timezone-aware timestamp, exact user input, exact assistant response, events, state changes, provenance, turn-end state, next turn ID, capture/write status.
