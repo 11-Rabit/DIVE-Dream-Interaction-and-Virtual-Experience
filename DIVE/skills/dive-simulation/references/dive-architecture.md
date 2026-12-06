@@ -17,3 +17,10 @@ Read-only by default. Compare contiguous turn sequence, files/index, transaction
 
 ## Runtime limits
 DIVE remains instruction-driven and tool-dependent. It cannot run in the background, intercept messages, or guarantee atomic writes. Report the actual verification method and limitations.
+## Turn rewind and correction
+A rewind forks from a fully verified turn. Preserve the old branch, inherit immutable CHRONICLE references through the fork point, and reconstruct STATE from the historical ATLAS snapshot plus branch-scoped corrections. Block the fork when any source is unverifiable.
+
+Corrections append to a branch-scoped ledger; source CHRONICLE records are never rewritten.
+
+## Storage and deletion
+Preflight reports observed storage operations. Optional write testing uses one unique diagnostic sentinel and cleans up only that file. User-requested simulation deletion moves its verified root into a recoverable trash area; restore checks for path collisions, and permanent purge requires separate confirmation.

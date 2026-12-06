@@ -6,14 +6,14 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.3.0 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.0 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.3.0 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.0 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -21,31 +21,42 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 
 番号は実際に選択できる操作にだけ割り当てます。選択肢が使えない場合は理由を書きます。ファイル一覧が読めないときは「一覧が空」とせず「一覧を確認できない」と表示し、架空のシミュレーションを作らないでください。
 
+### 保存先の事前診断
+`@DIVE CHECK STORAGE`は、実際の保存先と利用可能な操作を調べ、一覧・読取・新規作成・追記・置換・読み戻し・ゴミ箱移動・復元・完全削除をそれぞれ `AVAILABLE` / `UNAVAILABLE` / `NOT CHECKED` で表示します。既存ファイルの書換えや削除はしません。ツール仕様の説明だけで、動作確認済みとは表示しません。
+
+`@DIVE CHECK STORAGE WRITE TEST`は、ユーザーがこのコマンドを明示したときだけ、選択された保存先の専用診断領域に一意の小さなテストファイルを作り、読み戻し後にそのファイルだけを削除します。削除できない場合は残ったファイルの正確な場所を示します。既存シミュレーション内にはテストファイルを作りません。
+
+新規作成の確認画面には、選んだ保存先と診断結果を表示します。永続保存に必要な書込み・読み戻しが未確認なら、永続保存が使えない可能性を知らせ、保存テストを実施するか、保存先を設定するか、セッション内だけで進めるかをユーザーに選んでもらいます。削除操作が利用できない環境では、削除済みと報告しません。
 ### HOME画面
 新しい会話でDIVEが呼び出され、ユーザーが別の操作を直接指定していない場合はHOMEを表示します。既にシミュレーションが進行中なら、同じHOME枠に現在の状態と再開候補を出します。
 - 1. シミュレーションを選ぶ
 - 2. 新しいシミュレーションを作る
 - 3. 検証済みの続きから再開する（実在する保存データを確認できる場合のみ有効）
 - 4. 使い方 / 保存先を確認する
-- 5. シミュレーションを管理・削除する
+- 5. シミュレーションを管理・削除・復元する
+- 6. 初回ガイドを見る
 
 ### シミュレーション選択画面
 読み取り可能な保存領域から確認できた実在のシミュレーションだけを番号付きで表示します。各候補にはタイトル、分岐、連続検証済みターン、復旧待ちまたは不整合の有無を表示します。
-- 1件を選んだら、そのシミュレーションの状態確認画面を表示し、「続ける」「別の分岐を選ぶ」「ホームへ戻る」を提示します。
+- 1件を選んだら、そのシミュレーションの状態確認画面を表示し、「続ける」「別の分岐を選ぶ」「検証済みターンから再開」「ホームへ戻る」を提示します。
 - 一覧が空であることを実際に確認できた場合は、新規作成または保存先の確認を案内します。
 - 読み取り機能がない、保存先が未指定、複数の分岐が曖昧などの場合は、適切な確認を先に求めます。最新らしいファイルだけで勝手に選びません。
 
-### シミュレーション管理と削除
-@DIVE MANAGERでは、実際に列挙・読み取りできたシミュレーションだけを表示し、ID、分岐数、連続検証済みターン、実行状態、保留トランザクションの有無を示します。新規作成、再開、削除、戻るを提供します。削除はシミュレーション単位で、選択したIDの全分岐とそのBOOT、ATLAS、CHRONICLE、STATEを対象にします。
+### シミュレーション管理・削除・復元
+`@DIVE MANAGER`では実際に列挙・読取りできたシミュレーションだけを表示し、ID、分岐数、最後の連続検証済みターン、実行状態、保留トランザクションを示します。再開、履歴から分岐、削除済みから復元、戻るを案内します。
 
-削除前に、選択したsimulation IDと実際の保存ルート、ファイル数・容量（取得できる場合）、分岐、最後の検証済みターン、runtime、未完了トランザクションを読み、対象範囲を一覧でプレビューします。実行中なら先に中断・保存を提案します。保留中のCHRONICLE書き込みがある場合は、まず復旧または書き出しを案内します。削除を続ける選択肢も示す場合は、回復可能なステージング記録も消えることを明示し、`DELETE INCLUDING PENDING <simulation_id>` という別の確認文を要求します。
+`@DIVE DELETE`は削除対象のシミュレーションID、保存ルート、ファイル数・容量（取得できる場合）、分岐、最後の検証済みターン、runtime、保留トランザクションを読み、プレビューを出します。進行中なら中断・保存を先に促します。確認後は完全削除ではなく、実在する復元可能なゴミ箱へ移すソフト削除を行います。ユーザーが `DELETE <simulation_id>` と対象IDを含めて確認した後にだけ実行します。
 
-プレビュー後、取り消し可能なゴミ箱機能が実在し使える場合はそれを優先します。完全削除しかできない場合は、その旨と対象を示し、ユーザーが `DELETE <simulation_id>` とIDを含む確認文を明示してから実行します。機能追加の依頼や、単なる「削除を追加して」という指示を、個別データの削除承認として扱いません。対象ルートが実際のシミュレーション保存先の内側だと確認できない、IDが曖昧、パスが外部へ抜ける、または削除ツールがない場合は停止します。選択したシミュレーションのルートだけを対象にし、親フォルダ、他のシミュレーション、プラグインファイル、Git履歴を削除しません。
+ゴミ箱機能がなければ、実際のDIVE保存ルート内に `.dive-trash/<trash_id>/` を作り、選択したシミュレーション全体を移動します。移動元・移動先の両方を読戻して確認できる操作を使います。コピー後削除しかできず、コピー完全性を検証できない場合は停止します。保留中の取引もゴミ箱にそのまま保持し、復旧可能性を失わせません。選択ルートが実在しない、保存ルート外へ出る、対象IDが曖昧、または復元可能な移動手段がない場合は停止します。親フォルダ、他のシミュレーション、プラグインファイル、Git履歴、VOLTの外部セーブには触れません。
 
-DIVE削除は独立したVOLTのセーブスロットやスナップショットを削除しません。利用可能なら関連するVOLT参照を説明し、VOLT側の管理を別操作として案内します。削除後は実際の一覧を再読み込みし、対象が消えたことを確認できた場合のみ完了と報告します。ゴミ箱・復元・削除確認が検証できなければ、その限界を明記します。
+`@DIVE RESTORE`はゴミ箱を一覧し、元のsimulation ID、削除日時、分岐数、保存状態をプレビューします。ユーザー確認後、元の場所に同じIDが存在しないことを確認して復元します。競合時に上書きせず、別の保存先を選ぶか停止します。復元後はCHRONICLE・ATLAS・STATEを監査し、再開の安全性を報告します。
+
+`@DIVE PURGE TRASH`はゴミ箱の対象と内容をプレビューし、ユーザーが `PURGE PERMANENTLY <trash_id>` と正確に確認した場合だけ完全削除します。ゴミ箱移動、復元、完全削除の各操作後に一覧を再読込みして確認します。機能追加の依頼を個別のデータ操作承認として扱いません。対象の実在や完了を検証できない場合は、未完了として報告します。
+### 初回ガイド
+`@DIVE TUTORIAL`は一画面ずつ、保存先診断、シミュレーション選択、新規作成、Turn 1保存、中断・再開、VOLTへの受渡し、削除・復元、ターンからの分岐を説明します。途中で終了・スキップできます。説明用の例は「デモ・非保存」と明示し、実在する保存データや動作確認のように装いません。ガイド自体はシミュレーションを作成・変更しません。
 ### 新規シミュレーション案内
 一度に長いフォームを出さず、一問ずつ案内します。最低限、タイトルと世界のイメージを尋ねます。プレイヤーの立場と開始状況は任意にし、「おまかせ」や「あとで決める」を選べるようにします。「おまかせ」は提案を作る許可として扱い、提案を確定した事実として保存する前に確認画面を出します。
-確認画面には、タイトル、ユーザーが決めた設定、提案内容、保存先の確認状態をまとめます。
+確認画面には、タイトル、ユーザーが決めた設定、提案内容、保存先の確認状態、読み書き・読み戻しの事前診断をまとめます。
 - 1. この内容で作成して開始
 - 2. 設定を直す
 - 0. 作成せず戻る
@@ -167,6 +178,10 @@ Update STATE only after the corresponding CHRONICLE record is verified and any r
 ## 6. ATLAS update gate
 After CHRONICLE verification, classify durable facts. Update ATLAS only for durable world facts, rules, stable character facts, relationships, source verification, or corrections. Transient position/action changes belong in CHRONICLE and STATE, not automatically in ATLAS. Preserve source labels `OFFICIAL`, `USER_DEFINED`, `PROVISIONAL`, `INFERENCE`, and `UNKNOWN`. Verify every changed file by reading it back.
 
+### 訂正ログ
+`@DIVE CORRECT <turn_id>`は、対象のsimulation/branchと該当するCHRONICLE記録を読み戻してから訂正内容を受け付けます。対象、原文、訂正案、訂正を適用する範囲をプレビューし、曖昧な場合は適用範囲を尋ねます。確認後、`chronicle/corrections.jsonl`に追記専用で記録し、必要なATLAS更新とSTATE再構築を行います。
+
+CHRONICLEの元記録は不変のまま保ちます。訂正は既定で現在の分岐の訂正として、明示した適用ターン以降に反映します。過去の本文を書換えたり、親分岐・別分岐へ暗黙に伝播させたりしません。訂正ログを読めない・追記できない場合は訂正済みと扱わず、次ターンのループバックをOPENにします。
 ## 7. Startup, continuation, and consistency audit
 On `@DIVE`, `@DIVE CONTINUE`, and `@DIVE STATUS`, inspect actual files where available. Before resuming:
 1. Resolve simulation and branch identity.
@@ -179,21 +194,31 @@ On `@DIVE`, `@DIVE CONTINUE`, and `@DIVE STATUS`, inspect actual files where ava
 
 Add `@DIVE AUDIT` / `@CHRONICLE AUDIT` to perform a read-only consistency report by default. It must not modify or repair files unless the user explicitly requests repair. Audit fields: simulation/branch IDs, contiguous verified range, missing/duplicate turns, pending transactions, index mismatches, per-turn closeout ledger coverage, ATLAS inventory/revisions and update outcomes, STATE freshness, and unresolved conflicts. Distinguish `VERIFIED`, `WARNING`, `INCOMPLETE`, and `ERROR`.
 
-## 8. VOLT handoff
+## 8. 任意ターンからの再開（分岐）
+`@DIVE RETURN TO TURN <N>` / `@DIVE REWIND <N>`は、選択された分岐のCHRONICLE索引から、連続して閉じた状態の検証済みターンNを探します。未検証・欠落・保留中のターンは戻り先にできません。現在位置、戻り先、以降の既存履歴、関連ATLAS改訂、訂正ログ、分岐作成後の進行が別時間線になることをプレビューし、ユーザー確認を得ます。
+
+元分岐やその後の記録は変更・削除しません。新しいchild branchを作り、parent_branch_idとfork_turn_id=Nを記録します。CHRONICLEはNまでを親分岐の不変記録への相対参照として継承し、N+1以降だけ新分岐に書きます。ターンIDは分岐内の連続番号を維持します。STATEはN時点の検証済みCHRONICLEと、`effective_from_turn <= N` の訂正ログ、当時のATLASスナップショットから再構築します。当時のATLASスナップショットがなければ、Nまでの不変資料から再構成・読み戻し検証して新分岐用スナップショットを作ります。
+
+当時のATLAS改訂・訂正状態を復元できない、参照元記録が欠けている、取引が保留中、または分岐マニフェスト・STATEを書いて確認できない場合は、分岐を作らず停止します。最新ATLASを過去に遡って誤適用しません。一意のbranch_idを割当て、マニフェストとSTATEをステージング領域で作成・読戻し検証します。両方が通った後にだけbranch_status=READYにし、active_branch_idを切替えて読み戻します。途中で失敗したら未完了分岐をPENDINGとして保持し、元分岐をactiveのままにします。最初の新規ターンはN+1です。
+## 9. VOLT handoff
 When available, include chronicle/turn_audit.jsonl as a relative entry in the CHRONICLE references, with its actual verification status. This lets VOLT preserve the per-turn Chronicle and ATLAS closeout evidence in its snapshot.
 
 Before handing off to VOLT, emit a `DIVE-VOLT-HANDOFF/1.0` JSON object that conforms to `references/dive-volt-handoff-v1.schema.json`. Include the exact simulation and branch IDs; CHRONICLE contiguous verified turn, index status, gaps, duplicates, pending transaction IDs, and relative record references; ATLAS file revisions; STATE freshness and source references; BOOT revision; warnings; and omissions. Set `overall_status` to `READY` only when all required source checks pass, `DEGRADED` for explicitly disclosed incomplete but usable state, and `BLOCKED` when safe SAVE preflight cannot pass. Use `null` or `UNKNOWN` for unavailable values; never infer them. Do not include full transcripts, secrets, personal data, or absolute local paths. Present the JSON as a copyable block or save the same JSON as a handoff file when the available storage permits. A handoff summarizes evidence; it does not substitute for VOLT's own validation of files it can access. VOLT must not snapshot an unverified turn as complete.
 
-## 9. Existing DIVE behavior retained
+## 10. Existing DIVE behavior retained
 Keep the existing HOME, NEW, CONTINUE, LOAD FROM VOLT, SIMULATION MANAGER, LIBRARY MANAGER, SETTINGS, HELP, user-agency, NPC-autonomy, time/causality, and parameter-ownership rules. Do not change the user's simulation facts or silently merge histories.
 
-## 10. Status honesty and runtime limitations
+## 11. Status honesty and runtime limitations
 DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is closed, or guarantee background persistence. Actual file writes, readback, and checks must be performed with available tools. If the host cannot perform a required write, report `PENDING/ERROR` and do not claim success.
 
-## 11. Commands
+## 12. Commands
 - `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
-- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE`
+- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE` / `@DIVE RESTORE` / `@DIVE PURGE TRASH`
 - `@DIVE AUDIT` — read-only consistency audit
+- `@DIVE CHECK STORAGE [WRITE TEST]` — check storage capabilities, optionally create/read/remove a diagnostic sentinel
+- `@DIVE TUTORIAL` — step-by-step non-persistent introduction
+- `@DIVE RETURN TO TURN <N>` / `@DIVE REWIND <N>` — create a child branch from a verified turn
+- `@DIVE CORRECT <turn_id>` — append a confirmed, branch-scoped correction without altering original CHRONICLE
 - `@DIVE HANDOFF VOLT` — inspect source files and emit a versioned VOLT handoff without performing a save
 - `@DIVE RECOVER` — inspect and resume safe pending transactions; ask before any ambiguous or destructive repair
 - `@DIVE RECOVER FIRST TURN` — recover Turn 1 only from exact text available in the current chat

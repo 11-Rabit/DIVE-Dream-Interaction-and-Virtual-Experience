@@ -4,7 +4,7 @@ DIVEとVOLTを独立して管理するリポジトリです。DIVEはシミュ�
 
 ## システム構成
 
-- **DIVE — Dream Interaction & Virtual Experience**：初期設定、ホーム画面、シミュレーションの作成・継続・明示確認付き削除、ターン間ループバックを担う本体です。
+- **DIVE — Dream Interaction & Virtual Experience**：保存先診断、シミュレーションの作成・継続・復元可能な削除、訂正、履歴からの分岐再開を担う本体です。
 - **CHRONICLE — Conversational History Recording Of Narrative Interactions Continuity Log Engine**：DIVE内部のターン記録機能です。
 - **ATLAS — Archive of Terms, Laws & Source-material**：DIVE内部の設定・資料管理機能です。
 - **VOLT — Virtual Operational Log & Timeline**：DIVEから独立した外部セーブ・ロード・タイムライン管理システムです。
@@ -15,7 +15,7 @@ CHRONICLEとATLASはDIVE内部の機能で、独立プラグインではあり�
 
 | システム | 現行ChatGPTプラグインバージョン | 管理開始バージョン | 元データの由来バージョン |
 |---|---:|---:|---:|
-| DIVE | 2.3.0 | 1.0.0 | 2.0.0 |
+| DIVE | 2.4.0 | 1.0.0 | 2.0.0 |
 | VOLT | 1.3.5 | 1.0.0 | 1.1.0 |
 
 管理開始バージョンは、このリポジトリで新しい履歴を始めた時点の番号です。現行ChatGPTプラグインバージョンや元データの由来バージョンとは区別します。過去の履歴はルートのCHANGELOG.mdに記録します。
