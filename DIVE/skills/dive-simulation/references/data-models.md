@@ -29,7 +29,7 @@ Each entry: `turn_id`, `branch_id`, `path`, `status`, `verified_at`, optional co
 ## STATE projection
 
 `state/current_state.json` and optionally `state/current_state.md`.
-Fields: `schema_version`, `simulation_id`, `branch_id`, `as_of_turn`, `updated_at`, `source_chronicle_records[]`, `atlas_revisions[]`, `world_time`, `current_scene`, `locations[]`, `characters[]`, `active_events[]`, `open_decisions[]`, `unresolved_conflicts[]`, `warnings[]`.
+Fields: `schema_version`, `simulation_id`, `branch_id`, `as_of_turn`, `updated_at`, `source_chronicle_records[]`, `atlas_revisions[]`, `world_time`, `current_scene`, `locations[]`, `characters[]`, `active_events[]`, `open_decisions[]`, `unresolved_conflicts[]`, `warnings[]`, `resume_capsule` (compact, verified scene and unresolved threads for context recovery).
 Character fields are sparse and evidence-based. Keep objective facts separate from character knowledge. Every material value includes provenance and certainty. UNKNOWN remains explicit.
 
 ## Status rules

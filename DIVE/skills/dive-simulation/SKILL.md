@@ -6,14 +6,18 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.1 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.2 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+## 長い会話・再開時の保存ガード
+会話履歴や過去のアシスタント発言は保存証拠ではありません。長い会話の続き、チャット再開、会話要約後、または直近の保存状況に確信がないときは、物語を返す前に実ファイルからsave_mode、CHRONICLE索引、最後の記録、pending transaction、STATE、turn_auditを読み直します。保存済みターン番号を会話だけから推測しません。
+
+進行中シミュレーションでは、通常の物語入力を受けるたびに保存ゲートを実行し、最終応答にも `AUTO-SAVE: VERIFIED — <turn_id> (<relative_path>)` のレシートを表示します。未保存や未解決トランザクションが見つかったら、アクセス可能な正確な入力と応答から冪等に復旧して読み戻し確認するまで、新しい物語ターンを作りません。元文面が取得できない場合は未保存箇所を明示して停止し、続きを捏造しません。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.1 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.2 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -120,7 +124,7 @@ A simulation may contain `boot/`, `atlas/`, `chronicle/`, and `state/`. `state/`
 A turn is not complete until its immutable TXT record and index have been written and verified. Do not send a final simulation response before preparing its exact record when the environment permits pre-send persistence.
 
 ### Turn identity and idempotency
-1. Read the active simulation ID and branch ID, the last contiguous verified CHRONICLE turn and index, pending transaction journal, current STATE and its `as_of_turn`, and the relevant ATLAS revisions. Rebuild stale STATE from verified sources before drafting; if this fails, stop or obtain explicit session-only consent.
+1. Read the active simulation ID and branch ID, the last contiguous verified CHRONICLE turn and index, pending transaction journal, current STATE and its `as_of_turn`, relevant ATLAS revisions, and the turn audit. Never trust a prior assistant save claim without these reads. Rebuild stale STATE from verified sources before drafting; if this fails, stop or obtain explicit session-only consent.
 2. Allocate the next sequential turn ID. Never reuse an ID already present in either committed records or a pending transaction.
 3. Use an idempotency key composed of `simulation_id + branch_id + turn_id`. A retry for the same key must inspect and resume the existing transaction, not create a second logical turn.
 4. If the destination already exists, compare its contents and metadata. Identical verified content means resume/confirm; conflicting content means stop and report a collision. Never overwrite an immutable committed turn.
@@ -151,7 +155,7 @@ If atomic rename is unavailable, use a unique staging file and a copy-then-readb
 - CHRONICLE: VERIFIED（記録と索引を確認）/ PENDING / ERROR / UNAVAILABLE
 - ATLAS: UPDATED（ファイル名・改訂番号・読み戻し確認）/ NOT REQUIRED（変更不要の理由）/ PENDING / ERROR / UNAVAILABLE
 - STATE: CURRENT / STALE / UNKNOWN
-- AUTO-SAVE: VERIFIED / FAILED / SESSION ONLY / NOT A STORY TURN
+- AUTO-SAVE: VERIFIED — turn ID + relative record path / FAILED / SESSION ONLY / NOT A STORY TURN
 - TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、STATE、監査行を確認）/ PARTIAL
 - LOOPBACK: CLOSED / OPEN / UNKNOWN / SESSION ONLY（根拠となる読み戻しに基づく）
 必要なATLAS更新に失敗した場合は未完了として明示し、成功扱いで次のターンへ進めません。ユーザーが永続保存なしで続けることを明示した場合は、その制限を表示します。監査ログを書けない場合も、実際に検証できた内容と記録未完了を分けます。
@@ -193,7 +197,7 @@ After CHRONICLE verification, classify durable facts. Update ATLAS only for dura
 
 CHRONICLEの元記録は不変のまま保ちます。訂正は既定で現在の分岐の訂正として、明示した適用ターン以降に反映します。過去の本文を書換えたり、親分岐・別分岐へ暗黙に伝播させたりしません。訂正ログを読めない・追記できない場合は訂正済みと扱わず、次ターンのループバックをOPENにします。
 ## 7. Startup, continuation, and consistency audit
-On `@DIVE`, `@DIVE CONTINUE`, and `@DIVE STATUS`, inspect actual files where available. Before resuming:
+On `@DIVE`, `@DIVE CONTINUE`, `@DIVE STATUS`, and after any long-chat resume/summary, inspect actual files before narrative. `@DIVE AUTOSAVE STATUS` is read-only and shows save mode, last verified turn/path, pending transaction, latest audit row, and whether the latest visible story turn has a matching record. Before resuming:
 1. Resolve simulation and branch identity.
 2. Scan CHRONICLE filenames and index; identify gaps, duplicates, malformed records, and index/file mismatches.
 3. Run pending transaction recovery.
@@ -225,6 +229,7 @@ DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is c
 - `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
 - `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE` / `@DIVE RESTORE` / `@DIVE PURGE TRASH` / `@DIVE SETTINGS AUTO-PERSISTENT|SESSION ONLY`
 - `@DIVE AUDIT` — read-only consistency audit
+- `@DIVE AUTOSAVE STATUS` — read-only comparison of current save mode, latest record, audit receipt, and pending transaction
 - `@DIVE CHECK STORAGE [WRITE TEST]` — check storage capabilities, optionally create/read/remove a diagnostic sentinel
 - `@DIVE TUTORIAL` — step-by-step non-persistent introduction
 - `@DIVE RETURN TO TURN <N>` / `@DIVE REWIND <N>` — create a child branch from a verified turn

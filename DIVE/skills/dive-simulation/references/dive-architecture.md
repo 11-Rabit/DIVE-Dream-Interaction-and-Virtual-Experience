@@ -27,3 +27,6 @@ Corrections append to a branch-scoped ledger; source CHRONICLE records are never
 
 ## Storage and deletion
 Preflight reports observed storage operations. Optional write testing uses one unique diagnostic sentinel and cleans up only that file. User-requested simulation deletion moves its verified root into a recoverable trash area; restore checks for path collisions, and permanent purge requires separate confirmation.
+
+## Long-chat recovery
+Do not use conversation memory or prior assistant claims as save evidence. On every narrative turn and after resume/summary, read actual runtime, CHRONICLE index/latest record, pending journal, STATE resume capsule, and turn audit. Display the verified turn ID and relative record path. If the latest story input has no matching record, recover only from exact available text; otherwise stop and report the gap.
