@@ -1,18 +1,13 @@
 # DIVE登録資料
 
-このフォルダには、DIVEの本体とChatGPT登録用パッケージに使うファイルを収録しています。
+ChatGPT上のDIVEプラグイン2.2.3と同期した登録資料です。
 
 ## 含まれるもの
-- plugin.json：DIVEのプラグイン定義
-- .codex-plugin/plugin.json：表示名、アイコン、説明などの登録情報
-- skills/dive-simulation/：DIVEの動作仕様と参照資料
+- plugin.json、.codex-plugin/plugin.json：プラグイン定義と表示情報
+- skills/dive-simulation/：DIVE仕様、監査・復旧手順、参照資料
 - assets/dive_icon.png：DIVEアイコン
-- README.md、VERSION.json：日本語の説明とバージョン情報
+- VERSION.json、README.md：版と説明
 
-変更履歴はリポジトリルートのCHANGELOG.mdだけで管理し、個別の変更履歴ファイルは登録用ZIPに含めません。
+DIVEはCHRONICLE、ATLAS、STATEを内部機能として備えます。VOLTは独立した外部プラグインです。両者間の受け渡しはDIVE-VOLT-HANDOFF/1.0形式を使います。変更履歴はルートCHANGELOG.mdだけで管理します。
 
-## バージョン
-現行管理バージョンは1.0.1、管理開始バージョンは1.0.0です。元データの由来バージョン2.0.0はVERSION.jsonに保持しています。
-
-## 注意
-本体は入手できたDIVE資料を基に再構成したものです。元の完全なプラグインZIPの複製ではありません。登録後の実動作確認は対象環境で別途行う必要があります。
+現行ChatGPTプラグインバージョンは2.2.3、GitHub管理開始バージョンは1.0.0、元データ由来バージョンは2.0.0です。実動作は利用環境のファイル操作機能に依存します。

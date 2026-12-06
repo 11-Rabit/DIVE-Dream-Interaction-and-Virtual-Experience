@@ -1,52 +1,28 @@
-# DIVE Data Models v2.0.0
+# DIVE Data Models
 
-## Installation manifest
-`SYSTEM/installation_manifest.json`
-- schema_version
-- installation_id
-- installed_at
-- library_root (actual verified location)
-- created_paths[]
-- verification_status
-- last_checked_at
+## Simulation layout
+`SIMULATIONS/<simulation_id>_<slug>/{boot,atlas,chronicle,state}/`
+VOLT remains in independent storage, never inside a simulation root.
 
-## System configuration
-`SYSTEM/configuration.json`
-- schema_version
-- default_language
-- timezone
-- default_simulation_root
-- chronicle_format (`txt`)
-- chronicle_save_required (`true`, immutable)
-- chronicle_verify_required (`true`)
-- long_session_save_recommendation (`true`)
+## CHRONICLE record
+One immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`.
+Required: simulation ID, branch ID, turn ID, timezone-aware timestamp, exact user input, exact assistant response, events, state changes, provenance, turn-end state, next turn ID, capture/write status.
 
-## Simulation catalog entry
-- simulation_id
-- title
-- root_path
-- created_at
-- last_active_at
-- current_turn
-- active_branch
-- atlas_status
-- chronicle_status
+## Turn transaction journal
+Fields: `transaction_id`, `idempotency_key`, `simulation_id`, `branch_id`, `turn_id`, `staging_path`, `final_path`, `stage`, `expected_length`, `digest` (only if actually computed), `created_at`, `updated_at`, `last_error`.
+Stages: `PREPARED`, `WRITING`, `FILE_VERIFIED`, `INDEX_COMMITTED`, `COMPLETE`, `ERROR`.
+The journal is recoverable and idempotent. Committed turn TXT files are immutable.
 
-## Simulation root
-`SIMULATIONS/<simulation_id>_<slug>/{boot,atlas,chronicle}/`
+## CHRONICLE index
+Each entry: `turn_id`, `branch_id`, `path`, `status`, `verified_at`, optional computed `digest`. Index update occurs only after final TXT readback verification.
 
-## ATLAS files
-- atlas_manifest.md
-- world_settings.md
-- characters.md
-- locations_events.md
-- sources_registry.md
-- open_questions.md
+## STATE projection
+`state/current_state.json` and optionally `state/current_state.md`.
+Fields: `schema_version`, `simulation_id`, `branch_id`, `as_of_turn`, `updated_at`, `source_chronicle_records[]`, `atlas_revisions[]`, `world_time`, `current_scene`, `locations[]`, `characters[]`, `active_events[]`, `open_decisions[]`, `unresolved_conflicts[]`, `warnings[]`.
+Character fields are sparse and evidence-based. Keep objective facts separate from character knowledge. Every material value includes provenance and certainty. UNKNOWN remains explicit.
 
-## CHRONICLE turn record
-One new immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`.
-Must include exact user input, exact assistant response, events, state changes, provenance, turn-end state, and write/capture status. Never reuse IDs. Never mark unverified writes complete.
-
-## Turn status
-- CHRONICLE: SUCCESS only after destination file and index are verified; otherwise PENDING or ERROR.
-- ATLAS: UPDATED, NOT REQUIRED, or ERROR.
+## Status rules
+- CHRONICLE SUCCESS only after final record and index readback verification.
+- STATE CURRENT only when its source turn and ATLAS revisions match verified sources; otherwise STALE.
+- ATLAS UPDATED / NOT REQUIRED / ERROR.
+- Audit is read-only unless repair is explicitly requested.

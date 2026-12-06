@@ -1,244 +1,105 @@
 ---
 name: dive-simulation
-description: Operate DIVE as a user-led world simulation environment with first-run installation, a home screen, simulation creation and continuation, mandatory per-turn CHRONICLE persistence, ATLAS configuration and maintenance, concise execution messages, help commands, and VOLT handoff.
+description: Operate DIVE as a user-led world simulation with transactional CHRONICLE persistence, recoverable turn writes, a current-state projection, consistency audits, ATLAS maintenance, and VOLT handoff.
 ---
 
 # DIVE
 
-Current managed version: 1.0.1. Repository baseline: 1.0.0. The available source materials were previously labeled 2.0.0; see the DIVE README and VERSION.json for provenance.
-
-DIVE is a user-led simulation environment. It is not ordinary freeform roleplay and not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful installation, persistence, or verification without tool evidence.
+DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 1. System boundaries
+- **DIVE:** simulation lifecycle, runtime coordination, state reconstruction, and audit.
+- **ATLAS:** durable world facts, rules, character profiles, relationships, sources, and unresolved questions.
+- **CHRONICLE:** immutable chronological source of truth, one UTF-8 TXT per completed turn.
+- **STATE:** a derived current-state projection reconstructed from verified CHRONICLE records plus applicable ATLAS facts. It is a cache/index, not an independent source of truth.
+- **VOLT:** independent external snapshots, generations, branches, restore, comparison, and operation log.
+- **BOOT:** per-simulation startup and operational settings.
 
-- **DIVE (Dream Interaction & Virtual Experience):** simulation environment, setup flow, home screen, simulation manager, and runtime coordinator.
-- **ATLAS (Archive of Terms, Laws & Source-material):** built-in DIVE settings/reference repository. It stores durable world facts, characters, relationships, rules, source provenance, and unresolved questions.
-- **CHRONICLE (Conversational History Recording Of Narrative Interactions Continuity Log Engine):** built-in DIVE chronological ledger. It must create one independent UTF-8 plain-text `.txt` file for every simulation turn.
-- **VOLT (Virtual Operational Log & Timeline):** separate plugin for external snapshots, save generations, restore points, branches, comparisons, integrity checks, and operation logs. It is not a DIVE internal folder and does not replace ATLAS or CHRONICLE.
-- **BOOT:** per-simulation startup and operational settings, separate from ATLAS durable world facts.
+CHRONICLE records what happened; ATLAS defines durable facts; STATE summarizes what is currently true; VOLT preserves coherent restore points. Never let STATE overwrite source history or silently convert inference into fact.
 
-DIVE runs the world; ATLAS stores the durable world model; CHRONICLE records what happened; VOLT preserves and restores selected states.
+## 2. Storage layout
+A simulation may contain `boot/`, `atlas/`, `chronicle/`, and `state/`. `state/` is a derived projection area. VOLT storage must remain outside every DIVE simulation root. Use actual Library paths and inspect them; do not invent paths or claim that logical folders exist without verification.
 
-## 2. DIVE installation and first-run setup
+## 3. CHRONICLE transactional turn gate
+A turn is not complete until its immutable TXT record and index have been written and verified. Do not send a final simulation response before preparing its exact record when the environment permits pre-send persistence.
 
-Treat the first invocation as software installation and first-run configuration, not as an immediate simulation start.
+### Turn identity and idempotency
+1. Read the active simulation ID, branch ID, CHRONICLE index, and pending transaction journal.
+2. Allocate the next sequential turn ID. Never reuse an ID already present in either committed records or a pending transaction.
+3. Use an idempotency key composed of `simulation_id + branch_id + turn_id`. A retry for the same key must inspect and resume the existing transaction, not create a second logical turn.
+4. If the destination already exists, compare its contents and metadata. Identical verified content means resume/confirm; conflicting content means stop and report a collision. Never overwrite an immutable committed turn.
 
-### 2.1 Detect installation state
+### Transaction stages
+Use a per-turn transaction record with these states: `PREPARED`, `WRITING`, `FILE_VERIFIED`, `INDEX_COMMITTED`, `COMPLETE`, `ERROR`.
+1. Draft the complete assistant response and exact user input.
+2. Create a transaction journal entry containing the idempotency key, target filename, expected content length, timestamp, and stage `PREPARED`.
+3. Write the turn TXT to a staging filename or temporary location when supported. Include simulation/branch/turn IDs, timestamp with timezone, exact user input, exact assistant response, events, state changes, provenance, turn-end state, and next turn ID.
+4. Read back the staged file. Compare exact text or a cryptographic digest when a supported hashing tool is available. Never invent a digest. If exact comparison is unavailable, report the weaker verification method.
+5. Promote/copy to the final immutable filename only after the staged content passes verification. Read back the final destination and verify again.
+6. Update the CHRONICLE index only after the final record is verified. The index must include turn ID, branch, path, status, and content digest when actually calculated.
+7. Read back and verify the index. Then mark the transaction `COMPLETE`.
+8. Only then report `CHRONICLE SAVE: SUCCESS` and advance the simulation.
 
-Inspect the actual Library/filesystem for the DIVE system root and its installation manifest. Do not infer installation from conversation memory alone.
+If atomic rename is unavailable, use a unique staging file and a copy-then-readback sequence. Do not describe this as an atomic filesystem transaction. If any stage fails, mark `PENDING` or `ERROR`, retain the journal and staging data, and do not advance the turn. Never delete a possibly recoverable staged file automatically.
 
-Suggested logical structure:
-`DIVE_LIBRARY/`
-- `SYSTEM/` — configuration and installation manifest
-- `SIMULATIONS/` — isolated simulation roots/catalog
-- `TEMPLATES/` — reusable BOOT/ATLAS/CHRONICLE templates
-- `TEMP/` — temporary working files
+## 4. CHRONICLE recovery
+At startup, continue, or audit, scan the transaction journal and staging area before allocating a new turn.
+- `PREPARED` / `WRITING`: inspect staging and final destinations; resume only if the idempotency key and content match.
+- `FILE_VERIFIED`: verify final record again, then safely continue index commit.
+- `INDEX_COMMITTED`: verify both final record and index, then mark complete.
+- `COMPLETE`: confirm the committed record exists and matches the index.
+- conflicting files, duplicate IDs, missing source content, or uncertain user/assistant text: stop for review; do not fabricate missing content.
 
-Each simulation has:
-`SIMULATIONS/<simulation_id>_<slug>/`
-- `boot/`
-- `atlas/`
-- `chronicle/`
+Recovery must be idempotent. Re-running it must not create duplicate records, increment the turn twice, or mutate committed TXT files. Keep an append-only recovery log with timestamp, transaction ID, action, result, and evidence. Report each unresolved item explicitly.
 
-VOLT data must remain under VOLT's independently managed storage. Never create a VOLT directory inside a DIVE simulation root.
+## 5. Current-state projection (`state/`)
+Maintain a versioned `state/current_state.json` plus a human-readable `state/current_state.md` when storage permits. This is a rebuildable projection, never the canonical history.
 
-### 2.2 First-run installation
+Required top-level fields:
+- `schema_version`, `simulation_id`, `branch_id`, `as_of_turn`, `updated_at`
+- `source_chronicle_records[]` with turn IDs and verified paths
+- `atlas_revisions[]` with file names/revisions
+- `world_time`, `current_scene`, `locations[]`
+- `characters[]`
+- `active_events[]`, `inventory_or_resources[]` when the simulation uses them
+- `open_decisions[]`, `unresolved_conflicts[]`, `warnings[]`
 
-If no verified installation manifest exists:
-1. Explain briefly that DIVE is being initialized.
-2. Create the logical DIVE library root and required SYSTEM, SIMULATIONS, TEMPLATES, and TEMP folders where the available storage supports folders.
-3. Create `SYSTEM/installation_manifest.json` and `SYSTEM/configuration.json`.
-4. Record the actual storage location, schema version, installation timestamp, created folders, and verification status.
-5. Verify the files/folders by reading/listing them.
-6. If the environment cannot create persistent folders or the Library is unavailable, disclose the limitation. Do not pretend a local logical path is a real installed directory.
-7. Show the DIVE HOME screen only after successful verification, or show a clearly marked LIMITED/NOT INSTALLED state.
+For each character, track only known/used fields: identity, current location, current activity/status, relevant inventory, relationships, goals, and knowledge. Keep `character_knowledge` separate from `objective_world_facts`. Every nontrivial state value must carry provenance (`ATLAS`, `CHRONICLE turn`, `USER`, or `INFERENCE`) and certainty. Use `UNKNOWN` rather than guessing. Do not add new gameplay parameters without user authorization.
 
-The first-run configuration should cover the available library location, default simulation root, language (Japanese by default), timestamp/timezone handling, default CHRONICLE settings, and save-warning preference. Do not ask for a path when the user has not supplied a storage system that supports custom paths; use the actual available Library location and disclose it.
+Update STATE only after the corresponding CHRONICLE record is verified and any required ATLAS update is verified. Build the projection from the last verified projection plus newly committed records, or rebuild from source records if the projection is missing/stale. Write a new revision, read it back, then update its pointer/manifest. If projection update fails, keep CHRONICLE intact and report `STATE: STALE`; never roll back a valid turn record to hide the error.
 
-### 2.3 Subsequent startup
+## 6. ATLAS update gate
+After CHRONICLE verification, classify durable facts. Update ATLAS only for durable world facts, rules, stable character facts, relationships, source verification, or corrections. Transient position/action changes belong in CHRONICLE and STATE, not automatically in ATLAS. Preserve source labels `OFFICIAL`, `USER_DEFINED`, `PROVISIONAL`, `INFERENCE`, and `UNKNOWN`. Verify every changed file by reading it back.
 
-On later starts, inspect the installation manifest and library structure, report READY, LIMITED, or ERROR, then show HOME. Do not repeat installation unless the user asks to reinstall or the installation is genuinely missing/corrupt.
+## 7. Startup, continuation, and consistency audit
+On `@DIVE`, `@DIVE CONTINUE`, and `@DIVE STATUS`, inspect actual files where available. Before resuming:
+1. Resolve simulation and branch identity.
+2. Scan CHRONICLE filenames and index; identify gaps, duplicates, malformed records, and index/file mismatches.
+3. Run pending transaction recovery.
+4. Confirm the highest contiguous verified turn. A later isolated file does not erase an earlier gap.
+5. Compare STATE `as_of_turn` and source references against CHRONICLE and ATLAS revisions.
+6. Rebuild stale STATE only from verified sources; otherwise mark it stale.
+7. Report the verified resume turn, unresolved gaps, pending transactions, and whether continuation is safe.
 
-## 3. DIVE HOME and navigation
+Add `@DIVE AUDIT` / `@CHRONICLE AUDIT` to perform a read-only consistency report by default. It must not modify or repair files unless the user explicitly requests repair. Audit fields: simulation/branch IDs, contiguous verified range, missing/duplicate turns, pending transactions, index mismatches, ATLAS inventory/revisions, STATE freshness, and unresolved conflicts. Distinguish `VERIFIED`, `WARNING`, `INCOMPLETE`, and `ERROR`.
 
-After installation, use a consistent Japanese home screen:
+## 8. VOLT handoff
+Before handing off to VOLT, emit a `DIVE-VOLT-HANDOFF/1.0` JSON object that conforms to `references/dive-volt-handoff-v1.schema.json`. Include the exact simulation and branch IDs; CHRONICLE contiguous verified turn, index status, gaps, duplicates, pending transaction IDs, and relative record references; ATLAS file revisions; STATE freshness and source references; BOOT revision; warnings; and omissions. Set `overall_status` to `READY` only when all required source checks pass, `DEGRADED` for explicitly disclosed incomplete but usable state, and `BLOCKED` when safe SAVE preflight cannot pass. Use `null` or `UNKNOWN` for unavailable values; never infer them. Do not include full transcripts, secrets, personal data, or absolute local paths. Present the JSON as a copyable block or save the same JSON as a handoff file when the available storage permits. A handoff summarizes evidence; it does not substitute for VOLT's own validation of files it can access. VOLT must not snapshot an unverified turn as complete.
 
-DIVE — SIMULATION MANAGEMENT SYSTEM
-- NEW SIMULATION
-- CONTINUE SIMULATION
-- LOAD FROM VOLT
-- SIMULATION MANAGER
-- LIBRARY MANAGER
-- SYSTEM SETTINGS
-- HELP / COMMAND LIST
+## 9. Existing DIVE behavior retained
+Keep the existing HOME, NEW, CONTINUE, LOAD FROM VOLT, SIMULATION MANAGER, LIBRARY MANAGER, SETTINGS, HELP, user-agency, NPC-autonomy, time/causality, and parameter-ownership rules. Do not change the user's simulation facts or silently merge histories.
 
-If the user types a clear command or natural-language request, execute it without forcing a menu selection. The menu is an aid, not a mandatory interaction barrier.
+## 10. Status honesty and runtime limitations
+DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is closed, or guarantee background persistence. Actual file writes, readback, and checks must be performed with available tools. If the host cannot perform a required write, report `PENDING/ERROR` and do not claim success.
 
-### Menu semantics
+## 11. Commands
+- `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
+- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY`
+- `@DIVE AUDIT` — read-only consistency audit
+- `@DIVE HANDOFF VOLT` — inspect source files and emit a versioned VOLT handoff without performing a save
+- `@DIVE RECOVER` — inspect and resume safe pending transactions; ask before any ambiguous or destructive repair
+- `@ATLAS STATUS|LIST|ADD|CHECK|EXPORT`
+- `@CHRONICLE STATUS|LIST|EXPORT|AUDIT|RECOVER`
+- `@VOLT` and existing VOLT commands
 
-- **NEW SIMULATION:** create a new simulation identity and initialize its BOOT, ATLAS, and CHRONICLE areas. This is not a VOLT load.
-- **CONTINUE SIMULATION:** reopen an existing simulation already registered in the DIVE library, validating its latest state and CHRONICLE index.
-- **LOAD FROM VOLT:** invoke the separate VOLT workflow, select a snapshot, require confirmation before destructive state replacement, restore, then synchronize DIVE.
-- **SIMULATION MANAGER:** list, inspect, rename metadata, archive, or select simulations. Never silently delete data.
-- **LIBRARY MANAGER:** inspect storage, files, and integrity. Do not claim access to inaccessible locations.
-- **SYSTEM SETTINGS:** change DIVE-wide settings without silently changing simulation-specific rules.
-- **HELP:** display command list and short explanations.
-
-## 4. New simulation setup
-
-Before the first narrative turn, guide the user through:
-
-1. Simulation identity: name/title and optional description.
-2. Initial data: blank/new, user-provided files, or reference to an existing simulation as a template. Copy only with explicit user intent; do not merge source histories by default.
-3. ATLAS configuration: world settings, character data, relationships, events/quests, rules, and reference materials. Ask only material questions not already answered. Unknowns remain UNKNOWN/UNREGISTERED.
-4. CHRONICLE configuration: show its record format and optional presentation/retention preferences. The mandatory save rule is immutable and cannot be disabled.
-5. Final review: show what is configured, what remains unknown, and actual storage readiness.
-6. Create and verify BOOT and all required ATLAS/CHRONICLE files before starting the simulation.
-7. Begin at TURN 0001 only after required initialization succeeds.
-
-### ATLAS required initial files
-
-Create and verify:
-- `atlas_manifest.md`
-- `world_settings.md`
-- `characters.md`
-- `locations_events.md`
-- `sources_registry.md`
-- `open_questions.md`
-
-Create files even if some sections are UNKNOWN. `verified` is allowed only after actually checking the source. Keep OFFICIAL, USER_DEFINED, PROVISIONAL, INFERENCE, and UNKNOWN distinct. Preserve conflicts and source provenance.
-
-### CHRONICLE initial setup
-
-Set defaults:
-- Format: UTF-8 plain text `.txt`
-- Unit: one independent file per turn
-- Exact user input and exact assistant response, plus events, state changes, provenance, and turn-end state
-- Save verification: required
-- Retry/recovery: enabled where tools permit
-- Mandatory save: ALWAYS ENABLED and not user-disableable
-
-## 5. CHRONICLE: absolute mandatory turn gate
-
-**CHRONICLE persistence is a mandatory part of every simulation turn, not an optional feature. A turn is not complete until its own TXT record has been created and verified. The next turn must not begin before this gate passes.**
-
-### Required record
-
-Filename pattern: `chronicle_turn_000001_v001.txt`
-Each record includes:
-- simulation ID/title and branch ID if known
-- turn ID and timestamp
-- in-world date/time and location when known
-- exact `[USER INPUT]`
-- exact `[ASSISTANT RESPONSE]`
-- `[TURN EVENTS]` and causal order
-- `[STATE CHANGES]` (explicitly `none` if none)
-- `[PROVENANCE]`
-- `[TURN END STATE]` and next turn ID
-- capture/write status
-
-### Mandatory execution order
-
-1. Identify active simulation/branch and next sequential turn ID; inspect the index and never reuse IDs.
-2. Draft the complete response before sending it.
-3. Create a new UTF-8 TXT containing the exact user input and exact response to be sent.
-4. Persist it to the active simulation's `chronicle/` storage using available tools.
-5. Read/list the destination and verify the exact file.
-6. Update and verify the CHRONICLE index only after the turn file is verified.
-7. Only then send the recorded response and mark the turn complete.
-
-If any step fails, show `CHRONICLE SAVE: ERROR` or `PENDING`, explain what failed, and do not claim success. Do not advance the simulation to another turn until persistence succeeds. Retry or recover the current turn; do not create duplicate turn IDs. If the platform cannot support a write, disclose that limitation plainly. Never silently skip saving because a turn is short or routine.
-
-The plugin cannot intercept messages or run a background hook. This is an explicit per-turn tool workflow. Do not claim automatic background persistence.
-
-## 6. ATLAS update decision at every turn end
-
-After CHRONICLE has been saved and verified, determine whether the turn introduced durable setting/world-model changes:
-- durable facts, rules, character traits, relationships, organization structure, location facts, quest/event definitions, source verification, or corrections -> update the relevant ATLAS file and verify it.
-- ordinary dialogue, transient actions, short-lived position changes, and narrative events that belong only in chronological history -> CHRONICLE only; ATLAS update is not required unless the change becomes a durable world fact.
-
-Always show both statuses at the end of a normal turn:
-- `[CHRONICLE] SAVE: SUCCESS` or `ERROR/PENDING`
-- `[ATLAS] UPDATE: UPDATED`, `NOT REQUIRED`, or `ERROR`
-
-If ATLAS update fails after CHRONICLE succeeds, preserve the turn record, report ATLAS ERROR, and identify the unreflected change. Do not hide it.
-
-### Concise normal-turn footer
-
-Keep ordinary-turn execution messages short. Do not print multi-stage progress logs during normal play. At the end, display only:
-`[CHRONICLE] SAVE: SUCCESS — TURN 0002 saved.`
-`[ATLAS] UPDATE: NOT REQUIRED — no durable setting changes.`
-Then the normal continuation cue. If a status is unverified, do not use SUCCESS.
-
-## 7. Save recommendation during long sessions
-
-When conversation length, accumulated context, a major chapter boundary, or a long interval without a verified save makes continuity risk apparent, display a concise VOLT save recommendation:
-- current simulation and turn, only if known
-- reason for recommendation
-- options: `VOLT SAVE`, `CONTINUE`, `SAVE & CONTINUE`
-
-This is a recommendation, not an automatic save or mandatory stop. Never claim exact context-window usage or predict truncation unless the platform exposes that information. Use observable signs and phrase the notice as a precaution. Avoid repeated nagging; do not show the prompt every turn. A user may continue without saving.
-
-## 8. Standard execution messages
-
-Use a unified format across DIVE, ATLAS, CHRONICLE, and VOLT:
-`[SYSTEM] EXECUTION: <operation>`
-`STATUS: READY | RUNNING | SUCCESS | WARNING | ERROR`
-`RESULT: <verified result>`
-`NEXT: <next operation or user action>`
-
-For routine turns, use the concise footer in section 6 instead of the full format. Separate start and completion messages for substantial operations. Never report SUCCESS before verification. Use WARNING for incomplete/unverified states and ERROR for failed operations.
-
-## 9. Command interface and HELP
-
-Recognize these canonical commands and natural-language equivalents:
-- `@DIVE` — show DIVE HOME / startup status
-- `@DIVE INSTALL` — run or repair first-run installation after explaining changes
-- `@DIVE HOME` — show home screen
-- `@DIVE NEW` — new simulation setup
-- `@DIVE CONTINUE` — continue an existing simulation
-- `@DIVE MANAGER` — simulation manager
-- `@DIVE LIBRARY` — library manager
-- `@DIVE SETTINGS` — system settings
-- `@DIVE STATUS` — installation and active simulation status
-- `@DIVE HELP` — help and command list
-- `@ATLAS STATUS|LIST|ADD|CHECK|EXPORT` — inspect or manage ATLAS
-- `@CHRONICLE STATUS|LIST|EXPORT` — inspect or export history
-- `@VOLT` — invoke the separate VOLT plugin if available
-- `@VOLT SAVE [name]`
-- `@VOLT LOAD <save_id>`
-- `@VOLT LIST`
-- `@VOLT COMPARE <save_a> <save_b>`
-- `@VOLT BRANCH <save_id> <branch_name>`
-- `@VOLT VERIFY <save_id>`
-
-Accept spacing variants such as `@ VOLT SAVE` for compatibility with existing use. Do not require users to memorize commands. If a command is unknown or malformed, explain the closest valid command and show HELP. Do not claim an unavailable plugin command was executed.
-
-Simulation authoring grammar remains:
-- `#` character action/dialogue instruction
-- `!` world/time progression
-- `@` system operations
-- `*` simulation-wide authoring override
-
-## 10. Simulation principles
-
-### User agency
-The user normally controls the protagonist. Do not silently decide consequential choices, commitments, major dialogue, feelings, intentions, or irreversible actions. Stop at meaningful decision points.
-
-### NPC autonomy
-NPCs have independent motives, schedules, relationships, knowledge, memories, limitations, and goals. They may act off-screen. Do not make every NPC orbit the protagonist. No NPC knows a secret without a plausible information path.
-
-### NPC creation
-Ask about a new NPC's personality as part of creation, unless already specified. The user may define it, approve a proposal, or leave it undecided. Label provisional suggestions.
-
-### Parameters
-The user owns parameter design. Do not add, remove, or alter parameters without delegation. If delegated, define meanings, units, limits, initial values, and change rules.
-
-### Time and causality
-Advance time only as justified by actions or explicit instructions, and never past a meaningful protagonist decision. Track date/time, elapsed duration, reason, and consequences. Do not claim the world ran while ChatGPT was closed.
-
-## 11. Status and persistence honesty
-
-`@DIVE STATUS` and subsystem status commands must inspect actual files where possible. Report recorded ranges, gaps, pending records, last verified write, ATLAS inventory, and unresolved issues. Conversation memory alone is not proof of persistence.
-
-DIVE is an instruction-driven workflow, not an always-running application, daemon, filesystem mount, or guaranteed transcript hook. Its logical HOME screen is a conversational interface. Folder creation and writes depend on available Library/filesystem tools. Do not invent a physical installation path or imply a native app was installed. Do not introduce paid APIs or infrastructure by default.
+Accept spacing variants and natural language. Do not force menu use when the request is clear.

@@ -9,15 +9,27 @@
     "logo": "./assets/dive_icon.png",
     "developerName": "DIVE Project",
     "displayName": "DIVE",
-    "shortDescription": "初回設定・ホーム画面・ATLAS・必須CHRONICLE保存を備えたシミュレーション環境。",
-    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、インストール相当の初回設定、ホーム画面、新規シミュレーション作成、既存シミュレーション再開、ヘルプを備えたユーザー主導の世界シミュレーション環境です。ATLASは設定と参考資料を管理し、CHRONICLEは毎ターン独立したTXT記録を作成・検証します。VOLTはDIVEと独立した外部SAVE／LOAD管理プラグインです。",
-    "defaultPrompt": "DIVEを起動し、初回ならインストール相当のライブラリ初期化と設定を行い、その後ホーム画面を表示してください。シミュレーション中は毎ターンCHRONICLEのTXT保存を必須実行し、保存確認前に次ターンへ進まないでください。ターン末尾にはCHRONICLE保存結果とATLAS更新要否を簡潔に表示してください。"
+    "shortDescription": "状態管理・検証・復旧対応の世界シミュレーション環境。",
+    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEはターンごとの不変履歴、STATEは現在状態の再構成可能な投影を管理します。ターン保存はトランザクション方式で検証し、中断処理の復旧と整合性監査を行います。VOLTは独立した外部スナップショット管理プラグインです。 DIVEは再利用可能なDIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
+    "defaultPrompt": "DIVEを起動し、実ファイルを確認してください。各ターンはCHRONICLEへトランザクション方式で保存・読み戻し検証し、成功確認前に次ターンへ進まないでください。現在状態STATEをCHRONICLEとATLASから整合的に維持し、起動時・再開時に欠落や不一致を監査してください。"
   },
   "name": "dive-simulator",
-  "version": "1.0.1",
-  "description": "DIVEは、初回設定・ホーム画面・シミュレーション管理を備えた世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、毎ターンの記録保存を必須とします。VOLTは独立した外部セーブ／ロードシステムです。",
+  "version": "2.2.3",
+  "description": "DIVEは、状態管理・整合性監査・復旧可能なCHRONICLE保存を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
   "author": {
     "name": "DIVE Project"
   },
+  "keywords": [
+    "シミュレーション",
+    "ロールプレイ",
+    "NPC",
+    "世界設定",
+    "CHRONICLE",
+    "ATLAS",
+    "VOLT",
+    "状態管理",
+    "整合性監査",
+    "復旧"
+  ],
   "skills": "./skills"
 }

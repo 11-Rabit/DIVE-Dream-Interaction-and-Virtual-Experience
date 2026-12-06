@@ -1,26 +1,29 @@
 {
   "kit": "DIVE_VOLT_ChatGPT_Plugin_Creation_Kit",
-  "purpose": "DIVEとVOLTを独立したプラグインとして個別に登録するためのキット",
+  "purpose": "DIVEとVOLTをChatGPT上で独立プラグインとして管理し、個別登録するためのキット",
   "plugins": [
     {
       "name": "DIVE",
       "full_name": "Dream Interaction & Virtual Experience",
-      "version": "1.0.1",
+      "version": "2.2.3",
       "baseline_version": "1.0.0",
-      "archive": "プラグイン登録用ZIP/DIVE_1.0.1.zip",
+      "archive": "プラグイン登録用ZIP/DIVE_2.2.3.zip",
       "source_version": "2.0.0",
-      "icon": "assets/dive_icon.png"
+      "handoff_protocol": "DIVE-VOLT-HANDOFF/1.0",
+      "icon_in_archive": "assets/dive_icon.png"
     },
     {
       "name": "VOLT",
       "full_name": "Virtual Operational Log & Timeline",
-      "version": "1.0.1",
+      "version": "1.3.2",
       "baseline_version": "1.0.0",
-      "archive": "プラグイン登録用ZIP/VOLT_1.0.1.zip",
+      "archive": "プラグイン登録用ZIP/VOLT_1.3.2.zip",
       "source_version": "1.1.0",
-      "icon": "assets/volt_icon.png"
+      "handoff_protocol": "DIVE-VOLT-HANDOFF/1.0",
+      "icon_in_archive": "assets/volt_icon.png"
     }
   ],
   "archive_layout": "各ZIPのルート直下にplugin.jsonと.codex-plugin/plugin.jsonを配置",
-  "privacy": "現行プラグインメタデータから個人名と個人メールアドレスを除去"
+  "shared_contract": "各プラグイン内に同一のDIVE-VOLT-HANDOFF/1.0 JSON Schemaを収録",
+  "privacy": "公開用プラグイン定義とZIPから個人名および個人メールアドレスを除去"
 }

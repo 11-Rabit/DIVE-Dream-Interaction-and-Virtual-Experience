@@ -1,20 +1,23 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "version": "1.0.1",
+  "managed_version": "2.2.3",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
-  "version_status": "new_repository_baseline",
+  "version_source": "ChatGPT plugin release",
+  "version_status": "synced_from_chatgpt",
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "internal_functions": [
     "CHRONICLE",
-    "ATLAS"
+    "ATLAS",
+    "STATE"
   ],
   "notes": [
-    "現行管理バージョンは1.0.1、管理開始バージョンは1.0.0。",
-    "元データのバージョン2.0.0は由来情報として記録。",
-    "確認できない過去のリリース履歴は作成しない。",
-    "プラグイン定義にRead/Write権限を追加し、READMEの重複記載を整理。",
-    "変更履歴はリポジトリルートのCHANGELOG.mdで管理する。"
+    "現行ChatGPTプラグインのバージョンとGitHub登録キットを同期。",
+    "DIVE-VOLT-HANDOFF/1.0の共通JSONスキーマと、VOLTへ渡す監査済み状態の手順を追加。",
+    "ChatGPTプラグイン定義のRead/Write機能を復元。",
+    "CHRONICLEのトランザクション保存、復旧、STATE投影、既存のユーザー主導ルールを保持。",
+    "元データの由来バージョン2.0.0とGitHub管理開始バージョン1.0.0は履歴情報として維持。",
+    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。"
   ]
 }

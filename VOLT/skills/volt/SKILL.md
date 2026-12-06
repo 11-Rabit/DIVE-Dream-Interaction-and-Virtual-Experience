@@ -1,103 +1,112 @@
 ---
 name: volt
-description: Manage independent external save states, immutable generations, restore points, branches, comparisons, integrity, operation logs, and DIVE handoff. Support DIVE's home-screen LOAD FROM VOLT workflow and long-session save recommendations.
+description: Manage DIVE's independent immutable snapshots, staged save transactions, restore previews, verified recovery, generations, branches, comparisons, and integrity audits.
 ---
 
 # VOLT
-
-Current managed version: 1.0.1. Repository baseline: 1.0.0. The available source materials were previously labeled 1.1.0; see the VOLT README and VERSION.json for provenance.
 **Virtual Operational Log & Timeline**
 
-VOLT is an independent external save/load and timeline-management plugin. It does not run DIVE simulations and does not replace DIVE, ATLAS, or CHRONICLE.
+VOLT is an independent external save/load and timeline manager. It does not run DIVE and does not replace ATLAS, CHRONICLE, or DIVE STATE. This package defines a tool-driven workflow; it does not create a dedicated database, background daemon, or automatic message interceptor.
 
-## 1. System relationship
-- DIVE runs the user-led simulation and owns its live state.
-- ATLAS stores durable world settings, characters, rules, sources, and unknowns.
-- CHRONICLE stores each simulation turn in its own verified TXT record.
-- VOLT preserves and restores selected coherent states as immutable snapshots with generations and branches.
+## 1. Storage boundary and identity
+Store VOLT data outside every DIVE simulation root. Use the actual available Library/filesystem location and verify it. A recommended layout is `VOLT/<simulation_id>/manifest.json`, `snapshots/`, `staging/`, `branches/`, `operations.log`, and `recovery/`. Do not claim the recommended path exists until created and read back.
 
-VOLT data is stored independently from DIVE's simulation root. Never create VOLT data inside `boot/`, `atlas/`, or `chronicle/`.
+Every operation must bind exact `simulation_id`, `branch_id`, `save_id`, and generation. Never select a snapshot by “latest” alone when multiple branches or ambiguous targets exist.
 
-## 2. Unified execution messages
-Use:
-`[VOLT] EXECUTION: <operation>`
-`STATUS: READY | RUNNING | SUCCESS | WARNING | ERROR`
-`RESULT: <verified result>`
-`NEXT: <next operation or user action>`
+## 2. DIVE source preflight
+Before SAVE or LOAD, obtain a structured handoff from DIVE containing:
+- simulation ID/title and active branch ID
+- highest contiguous verified CHRONICLE turn and exact record references
+- CHRONICLE gaps, duplicates, pending transactions, and index status
+- ATLAS file names/revisions and validation status
+- STATE revision, `as_of_turn`, freshness, and source references
+- BOOT revision and active runtime state
+- unresolved conflicts, warnings, and known omissions
 
-Separate substantial operation start and completion. Never show SUCCESS before file verification. For routine listing/status, concise output is preferred.
+Reject a normal verified SAVE if the latest contiguous CHRONICLE turn is pending, missing, or unverified. Do not silently promote a later isolated turn over an earlier gap. If STATE is stale, request DIVE to rebuild it from verified sources or record the stale condition as an explicit omission only if the user authorizes a degraded snapshot. Never present degraded snapshots as fully verified.
 
-## 3. DIVE home-screen integration
-When DIVE offers `LOAD FROM VOLT`, VOLT performs:
-1. List available snapshots for the selected simulation.
-2. Show save ID, generation, timestamp, included turn, branch, and validation status.
-3. Let the user select a specific snapshot.
-4. Compare it with the active state and disclose later progress that may be lost or forked.
-5. Require explicit approval before changing the active state.
-6. Restore without modifying the source snapshot.
-7. Verify restored files and references.
-8. Record the operation in the append-only log.
-9. Hand the restored state back to DIVE for ATLAS/CHRONICLE synchronization.
+### Versioned DIVE handoff contract
+Accept a pasted JSON object or handoff file using `DIVE-VOLT-HANDOFF/1.0`, defined by `skills/volt/references/dive-volt-handoff-v1.schema.json`. Validate protocol version, required fields, simulation/branch identity, status enums, contiguous CHRONICLE turn, index status, gaps, duplicates, pending transactions, ATLAS revisions, STATE freshness, BOOT revision, warnings, and omissions before SAVE. Reject malformed or unsupported protocol versions and request a regenerated handoff. A `READY` value is a DIVE claim, not proof: independently read and verify referenced source files when they are accessible. If they are not accessible in this chat or storage, say so and either stop or request an explicitly approved degraded snapshot. Never treat missing references as verified. Keep the handoff portable by using relative paths; do not assume DIVE and VOLT share a filesystem or can invoke each other directly. Do not request full transcripts when turn IDs and verified source references suffice.
 
-A VOLT load is restoration of an existing simulation state, not creation of a new simulation. If the user wants a separate timeline, create a branch from the selected snapshot rather than silently overwriting or merging.
+`@VOLT HANDOFF CHECK` performs validation only and must not write or restore data. Report the protocol version, identities, verified turn, readiness, mismatches, and missing evidence.
 
-## 4. Save procedure
-When asked to save:
-1. Identify exact simulation, branch, and save scope.
-2. Obtain current state from DIVE and relevant ATLAS/CHRONICLE references.
-3. Confirm the latest CHRONICLE turn is saved and verified. If not, ask DIVE to complete/recover it before snapshotting.
-4. Build a complete snapshot with unique save ID and generation, parent snapshot, branch, timestamps, and source references.
-5. Validate required fields and dependencies.
-6. Write a new immutable snapshot; never overwrite an existing snapshot.
-7. Read back and verify the snapshot.
-8. Update the manifest only after the snapshot is verified; verify manifest.
-9. Append and verify an operation-log entry.
-10. Report save ID, generation, timestamp, included turn, branch, and omissions.
+## 3. SAVE transaction
+Every save is a new immutable generation. Never overwrite a snapshot.
+1. Resolve exact simulation, branch, scope, and optional parent snapshot.
+2. Run source preflight and confirm latest contiguous CHRONICLE turn, ATLAS revisions, STATE freshness, and BOOT revision.
+3. Generate a unique save ID and next generation for that branch. Use a stable idempotency key for the save request so retrying an interrupted operation does not create duplicate generations.
+4. Create a transaction journal entry at `PREPARED`, including operation ID, idempotency key, intended snapshot path, manifest revision observed, and source references.
+5. Assemble the complete snapshot in `staging/`. Include DIVE runtime state, BOOT, ATLAS revision references, CHRONICLE turn/index references, STATE projection, branch identity, parent snapshot, warnings, omissions, and timestamp with timezone.
+6. Validate schema, required fields, simulation/branch identity, dependencies, referenced files, and snapshot completeness. Compute SHA-256 only if an available tool actually computes it; otherwise omit digest and state the verification method.
+7. Read back staged snapshot and compare exact content or computed digest. Mark `SNAPSHOT_VERIFIED` only after successful readback.
+8. Promote/copy to a unique immutable final path. Read back and verify the final snapshot.
+9. Update manifest only after final snapshot verification. Use revision checking: if the manifest changed since preflight, stop and reconcile instead of overwriting concurrent updates. Read back and verify manifest.
+10. Append one operation-log entry and read back the appended entry. Mark transaction `COMPLETE` only after all checks.
+11. Report save ID, generation, branch, included CHRONICLE turn, source revisions, verification method, warnings, and omissions.
 
-If a required state cannot be retrieved or a write cannot be verified, mark PENDING/FAILED and explain. Never fabricate checksums or claim integrity checks not performed.
+If atomic rename is unavailable, use unique staging and copy/readback; disclose that the process is not atomic. If a write or readback fails, retain staging/journal data and report `PENDING` or `FAILED`. Never update `latest_save_id` before final snapshot verification. Never fabricate hashes or claim a verified save when only instructions were prepared.
 
-## 5. Load procedure
-1. Resolve exact simulation and save ID/restore point. Never guess an ambiguous target.
-2. Read snapshot and validate identity, schema, dependencies, references, and integrity.
-3. Compare against current active state; show material differences and possible loss of later progress.
-4. Require explicit user confirmation.
-5. Restore the selected snapshot into the active state or a separately requested branch. Preserve source snapshot and later save generations.
-6. Verify restored state and referenced files.
-7. Append and verify the operation log.
-8. Report result and handoff status to DIVE.
+## 4. Interrupted-save recovery
+`@VOLT RECOVER` scans the transaction journal, staging directory, manifest, final snapshots, and operation log. It is read-only by default and presents recoverable actions before changing data.
+- `PREPARED` / `WRITING`: inspect staged bytes and identity; resume only if idempotency key and source identity match.
+- `SNAPSHOT_VERIFIED`: verify staged snapshot again, then promote to final path.
+- `FINAL_VERIFIED`: verify final snapshot, then update manifest if its observed revision still matches.
+- `MANIFEST_UPDATED`: verify manifest and append missing operation log entry exactly once.
+- `COMPLETE`: verify snapshot, manifest entry, and log entry.
+- conflict or ambiguous concurrent update: stop; do not overwrite or guess.
 
-Never silently discard current progress. Never automatically merge branches.
+Recovery must be idempotent. It must not create duplicate snapshots, duplicate log sequence numbers, or mutate immutable generations. Preserve all staging evidence until recovery is confirmed. Log every recovery action with timestamp, operation ID, status, and evidence.
 
-## 6. Long-session save recommendation
-DIVE may recommend VOLT SAVE when continuity risk becomes apparent. This is advisory. When invoked:
-- show the current simulation/turn only if verified
-- capture a fresh state snapshot
-- offer save and continue as separate steps
-- do not imply that the recommendation itself saved anything
+## 5. LOAD transaction and restore preview
+1. Resolve an exact save ID and branch. Validate snapshot identity, schema, generation, parent references, integrity, and all source references.
+2. Read the active DIVE state and run a pre-restore comparison.
+3. Show a concise preview: target turn/branch, current turn/branch, files to replace, files to preserve, later progress that would be displaced, missing dependencies, and whether a new branch is safer.
+4. Require explicit user approval for the exact target and scope. No approval means no mutation.
+5. Preserve the source snapshot and all later save generations. Never auto-merge branches.
+6. Restore to staging first. Verify every restored file and reference before switching the active-state pointer. If the host cannot safely switch pointers or perform a reversible replacement, stop and provide the limitation rather than partially overwriting active data.
+7. Hand restored files to DIVE. DIVE must re-read BOOT, ATLAS, CHRONICLE, STATE, and index, then run its consistency audit.
+8. Append and verify the LOAD operation log. Report restored turn/branch, audit result, and any omissions.
 
-VOLT cannot monitor DIVE in the background or detect exact context-window utilization unless the host explicitly exposes it.
+A separate timeline must be created as a new branch from the selected snapshot. Do not call a branch a merge. The original branch remains intact.
 
-## 7. Generations and branches
-- Every save is immutable and gets a new unique generation.
-- New saves may reference a parent save.
-- Branches start from a selected snapshot and receive unique branch IDs.
-- Never merge branches automatically.
-- Compare conflicts and explain consequences before any merge-like operation.
-- The latest save is not automatically the correct save.
+## 6. Differential storage
+Full snapshots are the default and canonical recovery base. Differential storage may be used only when:
+- a verified immutable base snapshot exists;
+- every changed file is recorded with path, prior/current revision, and content;
+- deletions are represented explicitly as tombstones;
+- the dependency chain is complete and acyclic;
+- periodic full checkpoints exist;
+- reconstruction is tested by materializing a complete snapshot and comparing it to the expected state.
 
-## 8. Integrity and compatibility
-Validate schema version, simulation ID, snapshot ID, parent references, required fields, timestamps, and referenced files. Preserve original files. Distinguish `verified`, `warning`, `incomplete`, `incompatible`, and `failed`. A snapshot cannot recover information that was never recorded.
+Never discard the base or a required delta. If any dependency is missing, mark the save `INCOMPLETE` and refuse verified restore. Do not claim reduced storage or faster restore unless measured.
 
-## 9. Canonical commands
-Accept both compact and spaced forms:
-- `@VOLT` / `@ VOLT` — show VOLT status/menu
+## 7. Manifest, snapshot, and operation log
+Manifest per simulation: schema version, simulation ID, updated timestamp, manifest revision, saves array, branches array, latest save ID per branch, and pending transactions.
+
+Each save entry: save ID, generation, immutable file path, created timestamp, simulation time, branch ID, parent save ID, Chronicle last contiguous verified turn, DIVE STATE revision, BOOT revision, ATLAS revisions, status, validation summary, and known omissions.
+
+Each snapshot includes the same identity plus complete restorable state or a documented full-base/delta dependency set, source references, validation, and warnings.
+
+Operation log is append-only. Each entry: sequence, unique operation ID, operation (`SAVE`, `LOAD`, `BRANCH`, `COMPARE`, `VERIFY`, `RECOVER`), timestamp, simulation ID, save IDs, branch ID, status, and validation summary. Ensure exactly-once append by operation ID during recovery.
+
+## 8. Integrity and cross-system audit
+`@VOLT VERIFY <save_id>` validates snapshot schema, identity, immutable path, digest if available, branch/parent links, manifest entry, operation-log references, and all DIVE source dependencies. Report `VERIFIED`, `WARNING`, `INCOMPLETE`, `INCOMPATIBLE`, or `FAILED`.
+
+`@VOLT AUDIT <simulation_id>` compares VOLT manifest and snapshots against DIVE's simulation ID, active branch, CHRONICLE contiguous turn/index, ATLAS revisions, STATE freshness, and BOOT revision. It is read-only by default. Do not repair or rewrite DIVE files as a side effect of a VOLT audit.
+
+## 9. Commands
+- `@VOLT` — status/menu
 - `@VOLT SAVE [name]`
-- `@VOLT LOAD <save_id>`
-- `@VOLT LIST`
+- `@VOLT LOAD <save_id>` — preview first; approval required
+- `@VOLT LIST [simulation_id]`
 - `@VOLT COMPARE <save_a> <save_b>`
 - `@VOLT BRANCH <save_id> <branch_name>`
 - `@VOLT VERIFY <save_id>`
-Natural-language requests are also valid. If command syntax is unclear, show HELP rather than failing silently.
+- `@VOLT AUDIT <simulation_id>` — read-only cross-system audit
+- `@VOLT HANDOFF CHECK` — validate a pasted or supplied DIVE-VOLT-HANDOFF/1.0 object without mutation
+- `@VOLT RECOVER` — inspect interrupted operations; no ambiguous auto-repair
+
+Natural-language equivalents are valid. Accept spacing variants. Never claim an unavailable command was executed.
 
 ## 10. Persistence honesty
-VOLT is a tool-driven workflow, not an always-running database. It cannot capture state while ChatGPT is closed or intercept every message. File writes and verification must actually be performed. If the required tools/storage are unavailable, disclose that limitation and do not claim success.
+VOLT cannot monitor DIVE in the background or capture changes while ChatGPT is closed. Actual storage operations require available file tools and verified readback. If tools cannot create or safely restore files, report the operation as pending/failed and explain exactly what remains unperformed.

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dive-volt:handoff:1.0",
+  "title": "DIVE to VOLT handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "handoff_id", "generated_at", "overall_status", "simulation", "chronicle", "atlas", "state", "boot", "warnings", "omissions"],
+  "properties": {
+    "protocol": { "const": "DIVE-VOLT-HANDOFF/1.0" },
+    "handoff_id": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "overall_status": { "enum": ["READY", "DEGRADED", "BLOCKED"] },
+    "simulation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["simulation_id", "branch_id"],
+      "properties": { "simulation_id": { "type": "string", "minLength": 1 }, "title": { "type": "string" }, "branch_id": { "type": "string", "minLength": 1 } }
+    },
+    "chronicle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "highest_contiguous_verified_turn", "index_status", "gaps", "duplicates", "pending_transactions", "references"],
+      "properties": {
+        "status": { "enum": ["VERIFIED", "PENDING", "ERROR", "UNKNOWN"] },
+        "highest_contiguous_verified_turn": { "type": ["integer", "null"], "minimum": 0 },
+        "index_status": { "enum": ["VERIFIED", "MISMATCH", "MISSING", "UNKNOWN"] },
+        "gaps": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "duplicates": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "pending_transactions": { "type": "array", "items": { "type": "string" } },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/fileReference" } }
+      }
+    },
+    "atlas": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "revisions"],
+      "properties": {
+        "status": { "enum": ["VERIFIED", "WARNING", "ERROR", "UNKNOWN"] },
+        "revisions": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["file", "revision", "status"], "properties": { "file": { "type": "string" }, "revision": { "type": ["string", "integer"] }, "status": { "enum": ["VERIFIED", "WARNING", "MISSING", "UNKNOWN"] } } } }
+      }
+    },
+    "state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "as_of_turn", "revision"],
+      "properties": { "status": { "enum": ["CURRENT", "STALE", "MISSING", "UNKNOWN"] }, "as_of_turn": { "type": ["integer", "null"], "minimum": 0 }, "revision": { "type": ["string", "integer", "null"] }, "source_references": { "type": "array", "items": { "$ref": "#/$defs/fileReference" } } }
+    },
+    "boot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "revision"],
+      "properties": { "status": { "enum": ["VERIFIED", "WARNING", "MISSING", "UNKNOWN"] }, "revision": { "type": ["string", "integer", "null"] }, "references": { "type": "array", "items": { "$ref": "#/$defs/fileReference" } } }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "omissions": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "fileReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "status"],
+      "properties": { "path": { "type": "string", "minLength": 1 }, "revision": { "type": ["string", "integer", "null"] }, "status": { "enum": ["VERIFIED", "MISSING", "UNKNOWN"] } }
+    }
+  }
+}

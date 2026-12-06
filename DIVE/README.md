@@ -1,23 +1,24 @@
 # DIVE
 
 - **正式名称**：Dream Interaction & Virtual Experience
-- **現行管理バージョン**：1.0.1
-- **管理開始バージョン**：1.0.0
+- **現行ChatGPTプラグインバージョン**：2.2.3
+- **GitHub管理開始バージョン**：1.0.0
 - **元データの由来バージョン**：2.0.0
 
-DIVEは、初期設定、ホーム画面、シミュレーションの作成・継続を担うシミュレーション環境です。
+DIVEは、ユーザー主導の世界シミュレーション環境です。初回設定、ホーム画面、シミュレーションの作成・継続、状態の再構成と整合性監査を担います。動作は利用可能なファイル操作機能に依存し、バックグラウンドでは実行されません。
 
 ## 内部機能
 
-- **CHRONICLE（Conversational History Recording Of Narrative Interactions Continuity Log Engine）**：シミュレーションの各ターンについて、発言や出来事を個別のTXTファイルに記録・保存する機能です。保存の成功は実際に作成されたファイルを確認して判断します。
-- **ATLAS（Archive of Terms, Laws & Source-material）**：シミュレーションの設定や参考資料を整理・管理する機能です。設定や資料に変更があった場合は該当ファイルを更新します。
+- **CHRONICLE（Conversational History Recording Of Narrative Interactions Continuity Log Engine）**：シミュレーション各ターンの記録を管理します。保存はトランザクション段階、読み戻し検証、索引更新の順で確認し、中断時は重複を作らず復旧します。
+- **ATLAS（Archive of Terms, Laws & Source-material）**：世界設定、人物、ルール、出典、未解決事項などの永続情報を管理します。
+- **STATE**：CHRONICLEとATLASから再構成する現在状態の投影です。正本ではなく、古い場合は再構築できます。
 
-CHRONICLEとATLASはDIVE内部の機能であり、独立したプラグインではありません。VOLTはDIVEから独立した外部セーブ・ロード・タイムライン管理プラグインです。
+CHRONICLEとATLASはDIVE内部の機能で、独立プラグインではありません。VOLTはDIVEから独立した外部セーブ・ロード・タイムライン管理プラグインです。
 
-## 利用権限
+## VOLTとの受け渡し
 
-DIVEのプラグイン定義は、設定・履歴ファイルの参照と作成・更新に必要なReadとWriteを要求します。権限の宣言だけで永続ストレージが保証されるわけではなく、利用環境の保存領域とファイル操作機能に依存します。
+DIVEは `DIVE-VOLT-HANDOFF/1.0` 形式のJSONを出力し、シミュレーションID、分岐、CHRONICLEの連続検証済みターン、ATLAS改訂、STATEの鮮度、BOOT情報、警告と欠落を渡します。形式は `skills/dive-simulation/references/dive-volt-handoff-v1.schema.json` で定義します。受け渡し情報はVOLT側のファイル検証に代わるものではありません。
 
-## 動作確認について
+## 保存と検証
 
-ここに記載した内容は設計上の役割です。実際の環境で保存されたファイルなどを確認するまでは、動作済み・検証済みとは扱いません。
+書き込みと読み戻し検証が実際に行われるまで、保存・復旧・監査を成功とは報告しません。永続ストレージの利用可否は対象環境によります。更新履歴はリポジトリルートのCHANGELOG.mdで管理します。

@@ -1,19 +1,14 @@
 # VOLT登録資料
 
-このフォルダには、VOLTの本体とChatGPT登録用パッケージに使うファイルを収録しています。VOLTはDIVEから独立したプラグインです。
+ChatGPT上のVOLTプラグイン1.3.2と同期した登録資料です。VOLTはDIVEから独立しています。
 
 ## 含まれるもの
-- plugin.json：VOLTのプラグイン定義
-- .codex-plugin/plugin.json：表示名、アイコン、説明などの登録情報
-- skills/volt/：VOLTの動作仕様と参照資料
-- references/data_model.md：データモデル
+- plugin.json、.codex-plugin/plugin.json：プラグイン定義と表示情報
+- skills/volt/：VOLT仕様、復元・監査・復旧手順、データモデル、共通ハンドオフスキーマ
+- references/data_model.md：互換参照資料
 - assets/volt_icon.png：VOLTアイコン
-- README.md、VERSION.json：日本語の説明とバージョン情報
+- VERSION.json、README.md：版と説明
 
-変更履歴はリポジトリルートのCHANGELOG.mdだけで管理し、個別の変更履歴ファイルは登録用ZIPに含めません。DIVE用スキル、設定、アイコンは含めません。
+DIVEからの受け渡しにはDIVE-VOLT-HANDOFF/1.0を使用します。VOLTは受け渡し内容を検証し、可能な場合は参照先の本体ファイルも独立して確認します。変更履歴はルートCHANGELOG.mdだけで管理します。
 
-## バージョン
-現行管理バージョンは1.0.1、管理開始バージョンは1.0.0です。元データの由来バージョン1.1.0はVERSION.jsonに保持しています。
-
-## 注意
-本体は入手できたVOLT資料を基に再構成したものです。元の完全なプラグインZIPの複製ではありません。登録後の実動作確認は対象環境で別途行う必要があります。
+現行ChatGPTプラグインバージョンは1.3.2、GitHub管理開始バージョンは1.0.0、元データ由来バージョンは1.1.0です。実動作は利用環境のファイル操作機能に依存します。
