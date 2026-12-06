@@ -1,0 +1,21 @@
+{
+  "interface": {
+    "capabilities": [],
+    "category": "Other",
+    "composerIcon": "./assets/dive_icon.png",
+    "logo": "./assets/dive_icon.png",
+    "developerName": "DIVE Project",
+    "displayName": "DIVE",
+    "shortDescription": "初回設定・ホーム画面・ATLAS・必須CHRONICLE保存を備えたシミュレーション環境。",
+    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、インストール相当の初回設定、ホーム画面、新規シミュレーション作成、既存シミュレーション再開、ヘルプを備えたユーザー主導の世界シミュレーション環境です。ATLASは設定と参考資料を管理し、CHRONICLEは毎ターン独立したTXT記録を作成・検証します。VOLTはDIVEと独立した外部SAVE／LOAD管理プラグインです。",
+    "defaultPrompt": "DIVEを起動し、初回ならインストール相当のライブラリ初期化と設定を行い、その後ホーム画面を表示してください。シミュレーション中は毎ターンCHRONICLEのTXT保存を必須実行し、保存確認前に次ターンへ進まないでください。ターン末尾にはCHRONICLE保存結果とATLAS更新要否を簡潔に表示してください。"
+  },
+  "name": "dive-simulator",
+  "version": "1.0.0",
+  "description": "DIVEは、初回設定・ホーム画面・シミュレーション管理を備えた世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、毎ターンの記録保存を必須とします。VOLTは独立した外部セーブ／ロードシステムです。",
+  "author": {
+    "name": "DIVE Project",
+    "email": "redacted@example.invalid"
+  },
+  "skills": "./skills"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "DIVE Project",
+    "email": "redacted@example.invalid"
+  },
+  "description": "VOLTはDIVEから独立した外部SAVE／LOAD・世代・復元点・分岐・整合性管理システムです。",
+  "keywords": [
+    "セーブ",
+    "ロード",
+    "復元",
+    "タイムライン",
+    "状態管理",
+    "世代管理",
+    "分岐",
+    "DIVE"
+  ],
+  "name": "volt",
+  "version": "1.0.0",
+  "skills": "./skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "category": "Other",
+        "composerIcon": "./assets/volt_icon.png",
+        "logo": "./assets/volt_icon.png",
+        "developerName": "DIVE Project",
+        "displayName": "VOLT",
+        "shortDescription": "DIVE用の独立した外部セーブ／ロード、世代・分岐・タイムライン管理。",
+        "longDescription": "VOLT（Virtual Operational Log & Timeline）はDIVEとは独立して動作する外部セーブ／ロード管理プラグインです。CHRONICLEの最新保存状態を確認したうえで不変スナップショットを作成し、世代管理、名前付き復元点、分岐、比較、整合性検証、追記専用操作ログを管理します。ロード時は差分と進行喪失の可能性を提示し、明示的な承認後に復元します。",
+        "defaultPrompt": "VOLTを使用してDIVEの状態をSAVE、LOAD、比較、分岐、一覧表示、整合性検証してください。実際のファイル書き込みと読み戻し検証が完了するまで成功と報告しないでください。"
+      }
+    }
+  }
+}
