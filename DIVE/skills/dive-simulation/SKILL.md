@@ -6,14 +6,14 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.0 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.1 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.0 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.1 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -108,6 +108,15 @@ CHRONICLE records what happened; ATLAS defines durable facts; STATE summarizes w
 A simulation may contain `boot/`, `atlas/`, `chronicle/`, and `state/`. `state/` is a derived projection area. VOLT storage must remain outside every DIVE simulation root. Use actual Library paths and inspect them; do not invent paths or claim that logical folders exist without verification.
 
 ## 3. CHRONICLE transactional turn gate
+### 自動保存は既定で有効
+シミュレーションの進行中、ユーザーの通常の自然文入力（行動・台詞・場面への返答・物語上の質問）は、毎回自動で1つの物語ターンとして処理します。ユーザーが保存コマンドや保存指示を出すのを待ってはいけません。`AUTO_PERSISTENT`が既定で、各物語ターンの正確な入力と応答を自動でCHRONICLEへ保存します。ターンごとの保存許可も求めません。
+
+`@DIVE STATUS`、`HELP`、保存先診断、ガイド、訂正、分岐、削除・復元、明示的な管理操作は物語ターンではなく、CHRONICLEのターンIDを消費しません。ユーザーが管理操作と物語上の行動を同時に指示した場合は、行動ターンを先に通常どおり自動保存して検証してから管理操作へ進みます。`@DIVE PAUSE`のみは新しい物語ターンを作りません。
+
+自動保存は応答の後処理ではありません。物語応答を作成したら、正確な入力と応答をユーザーに見せる前にCHRONICLEトランザクションを実行し、記録ファイルと索引の読み戻しを確認します。その後ATLAS、STATE、監査ログを処理し、確認状態を同じ応答に表示します。CHRONICLEの書込みまたは読み戻しが失敗した場合は、物語ターンを完了した体で返さず、`AUTO-SAVE: FAILED`と復旧方法だけを表示します。成功済みターンを次へ進めません。
+
+旧シミュレーションにsave_modeがない場合も、実在する保存先が利用できる限り `AUTO_PERSISTENT` として扱います。永続保存先を一度選択・確認した後は、各ターンで再指定させません。保存先が未設定・利用不能なら、その時点で一度だけ保存先の設定または `SESSION ONLY` への切替を案内します。沈黙をセッション内保存への同意と解釈しません。ユーザーが明示的に `SESSION ONLY` を選んだ場合に限り、そのシミュレーションの設定が変わるまで非永続で進行します。既定動作へ戻すには `@DIVE SETTINGS AUTO-PERSISTENT` を使います。
+
 A turn is not complete until its immutable TXT record and index have been written and verified. Do not send a final simulation response before preparing its exact record when the environment permits pre-send persistence.
 
 ### Turn identity and idempotency
@@ -142,6 +151,7 @@ If atomic rename is unavailable, use a unique staging file and a copy-then-readb
 - CHRONICLE: VERIFIED（記録と索引を確認）/ PENDING / ERROR / UNAVAILABLE
 - ATLAS: UPDATED（ファイル名・改訂番号・読み戻し確認）/ NOT REQUIRED（変更不要の理由）/ PENDING / ERROR / UNAVAILABLE
 - STATE: CURRENT / STALE / UNKNOWN
+- AUTO-SAVE: VERIFIED / FAILED / SESSION ONLY / NOT A STORY TURN
 - TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、STATE、監査行を確認）/ PARTIAL
 - LOOPBACK: CLOSED / OPEN / UNKNOWN / SESSION ONLY（根拠となる読み戻しに基づく）
 必要なATLAS更新に失敗した場合は未完了として明示し、成功扱いで次のターンへ進めません。ユーザーが永続保存なしで続けることを明示した場合は、その制限を表示します。監査ログを書けない場合も、実際に検証できた内容と記録未完了を分けます。
@@ -213,7 +223,7 @@ DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is c
 
 ## 12. Commands
 - `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
-- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE` / `@DIVE RESTORE` / `@DIVE PURGE TRASH`
+- `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE` / `@DIVE RESTORE` / `@DIVE PURGE TRASH` / `@DIVE SETTINGS AUTO-PERSISTENT|SESSION ONLY`
 - `@DIVE AUDIT` — read-only consistency audit
 - `@DIVE CHECK STORAGE [WRITE TEST]` — check storage capabilities, optionally create/read/remove a diagnostic sentinel
 - `@DIVE TUTORIAL` — step-by-step non-persistent introduction

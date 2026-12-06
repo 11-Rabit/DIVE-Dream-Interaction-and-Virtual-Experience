@@ -5,9 +5,9 @@
     {
       "name": "DIVE",
       "full_name": "Dream Interaction & Virtual Experience",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "baseline_version": "1.0.0",
-      "archive": "プラグイン登録用ZIP/DIVE_2.4.0.zip",
+      "archive": "プラグイン登録用ZIP/DIVE_2.4.1.zip",
       "source_version": "2.0.0",
       "handoff_protocol": "DIVE-VOLT-HANDOFF/1.0",
       "icon_in_archive": "assets/dive_icon.png"

@@ -4,7 +4,7 @@
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "components": {
     "DIVE": {
-      "managed_version": "2.4.0",
+      "managed_version": "2.4.1",
       "baseline_version": "1.0.0",
       "source_version": "2.0.0",
       "version_source": "ChatGPT plugin release"
@@ -16,6 +16,6 @@
       "version_source": "ChatGPT plugin release"
     }
   },
-  "version_note": "ChatGPT上の現行プラグイン版（DIVE 2.4.0、VOLT 1.3.5）をGitHub登録キットへ同期。管理開始版と元データ由来版は別に保持。",
+  "version_note": "ChatGPT上の現行プラグイン版（DIVE 2.4.1、VOLT 1.3.5）をGitHub登録キットへ同期。管理開始版と元データ由来版は別に保持。",
   "history_policy": "過去のリリース履歴は確認できる記録のみを記載する。"
 }

@@ -7,10 +7,10 @@ VOLT remains in independent storage, never inside a simulation root.
 
 ## Boot runtime status
 
-boot/runtime.json is a small operational marker separate from world facts. Fields: schema_version, simulation_id, active_branch_id, runtime_status (STARTING, ACTIVE, or PAUSED), first_turn_status (PENDING, VERIFIED, or ERROR), first_turn_id (1 for a new simulation), revision, updated_at, paused_at_turn (nullable), paused_at (nullable). Update it only after verifying the relevant CHRONICLE state, then read it back. It does not replace CHRONICLE or STATE. Existing simulations without this file remain readable; display runtime status as UNKNOWN until confirmed.
+boot/runtime.json is a small operational marker separate from world facts. Fields: schema_version, simulation_id, active_branch_id, save_mode (AUTO_PERSISTENT by default or SESSION_ONLY by explicit user choice), runtime_status (STARTING, ACTIVE, or PAUSED), first_turn_status (PENDING, VERIFIED, or ERROR), first_turn_id (1 for a new simulation), revision, updated_at, paused_at_turn (nullable), paused_at (nullable). Update it only after verifying the relevant CHRONICLE state, then read it back. It does not replace CHRONICLE or STATE. Existing simulations without this file remain readable; display runtime status as UNKNOWN until confirmed.
 ## ターンごとの確認ログ
 
-chronicle/turn_audit.jsonlは不変のターン記録とは別に保管する追記専用の運用ログです。1行にsimulation_id、branch_id、turn_id、CHRONICLE記録と索引の検証結果、ATLAS処理結果と確認済み改訂番号、STATE状態、確認時刻、VOLT推奨の有無、source_state_as_of_turn、結果state_as_of_turn、loopback_status、correction_ids[]（CLOSED / OPEN / UNKNOWN / SESSION ONLY）を記録します。読み戻しと重複防止を行い、過去のログがない場合にATLAS更新成功を推測しません。
+chronicle/turn_audit.jsonlは不変のターン記録とは別に保管する追記専用の運用ログです。1行にsimulation_id、branch_id、turn_id、CHRONICLE記録と索引の検証結果、ATLAS処理結果と確認済み改訂番号、STATE状態、確認時刻、VOLT推奨の有無、source_state_as_of_turn、結果state_as_of_turn、loopback_status、auto_save_status（VERIFIED / FAILED / SESSION ONLY / NOT A STORY TURN）、correction_ids[]（CLOSED / OPEN / UNKNOWN / SESSION ONLY）を記録します。読み戻しと重複防止を行い、過去のログがない場合にATLAS更新成功を推測しません。
 ## CHRONICLE record
 
 One immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`.

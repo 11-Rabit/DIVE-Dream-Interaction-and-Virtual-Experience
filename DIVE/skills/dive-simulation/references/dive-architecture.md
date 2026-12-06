@@ -6,6 +6,9 @@
 - STATE: rebuildable current-state projection derived from CHRONICLE + ATLAS.
 - VOLT: independent immutable snapshots and restore operations.
 
+## Automatic turn transaction
+Persistent mode is the default. Every narrative user input triggers CHRONICLE persistence without a save command or per-turn consent. Stage and verify the exact response before returning it. Management commands do not allocate narrative turn IDs. If persistent writes fail, do not return a completed narrative turn; report failure and preserve recoverable transaction data.
+
 ## Turn transaction
 Read verified prior STATE + relevant ATLAS + CHRONICLE -> allocate idempotent turn key -> prepare journal -> write staging TXT -> readback compare -> promote final immutable TXT -> readback final -> update/readback index -> mark COMPLETE -> evaluate/update ATLAS -> rebuild/readback STATE -> append/readback turn audit including loopback status -> feed verified result into the next user turn. A failed CHRONICLE gate blocks turn completion. STATE failure does not erase a verified CHRONICLE record.
 
