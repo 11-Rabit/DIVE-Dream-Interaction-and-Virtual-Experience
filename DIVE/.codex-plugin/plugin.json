@@ -11,10 +11,10 @@
     "displayName": "DIVE",
     "shortDescription": "状態管理・検証・復旧対応の世界シミュレーション環境。",
     "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEはターンごとの不変履歴、STATEは現在状態の再構成可能な投影を管理します。ターン保存はトランザクション方式で検証し、中断処理の復旧と整合性監査を行います。VOLTは独立した外部スナップショット管理プラグインです。 DIVEは再利用可能なDIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
-    "defaultPrompt": "DIVEを起動し、実ファイルを確認してください。各ターンはCHRONICLEへトランザクション方式で保存・読み戻し検証し、成功確認前に次ターンへ進まないでください。現在状態STATEをCHRONICLEとATLASから整合的に維持し、起動時・再開時に欠落や不一致を監査してください。"
+    "defaultPrompt": "起動時の最初の行にDIVE v2.2.4 — Dream Interaction & Virtual Experienceと表示してください。DIVEを起動し、実ファイルを確認してください。各ターンはCHRONICLEへトランザクション方式で保存・読み戻し検証し、成功確認前に次ターンへ進まないでください。現在状態STATEをCHRONICLEとATLASから整合的に維持し、起動時・再開時に欠落や不一致を監査してください。"
   },
   "name": "dive-simulator",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "DIVEは、状態管理・整合性監査・復旧可能なCHRONICLE保存を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
   "author": {
     "name": "DIVE Project"

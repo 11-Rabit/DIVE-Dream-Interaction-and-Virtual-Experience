@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.2.3",
+  "managed_version": "2.2.4",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
@@ -18,6 +18,7 @@
     "ChatGPTプラグイン定義のRead/Write機能を復元。",
     "CHRONICLEのトランザクション保存、復旧、STATE投影、既存のユーザー主導ルールを保持。",
     "元データの由来バージョン2.0.0とGitHub管理開始バージョン1.0.0は履歴情報として維持。",
-    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。"
+    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。",
+    "起動時に現行プラグインバージョンを表示する案内を追加。"
   ]
 }

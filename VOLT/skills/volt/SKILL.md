@@ -6,6 +6,8 @@ description: Manage DIVE's independent immutable snapshots, staged save transact
 # VOLT
 **Virtual Operational Log & Timeline**
 
+## 起動時のバージョン表示
+VOLTを起動する新しい会話や @VOLT / @VOLT STATUS への最初の応答は、最初の行に **VOLT v1.3.3 — Virtual Operational Log & Timeline** と表示してください。その後に状態やメニューを続けます。これはプラグインの現行バージョンであり、スナップショットや世代の番号とは区別してください。
 VOLT is an independent external save/load and timeline manager. It does not run DIVE and does not replace ATLAS, CHRONICLE, or DIVE STATE. This package defines a tool-driven workflow; it does not create a dedicated database, background daemon, or automatic message interceptor.
 
 ## 1. Storage boundary and identity
