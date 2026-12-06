@@ -1,18 +1,17 @@
 {
-  "name": "DIVE",
-  "full_name": "Dream Interaction & Virtual Experience",
+  "name": "VOLT",
+  "full_name": "Virtual Operational Log & Timeline",
+  "meaning": "仮想世界の運用記録と時系列管理",
   "version": "1.0.1",
-  "source_version": "2.0.0",
+  "baseline_version": "1.0.0",
+  "source_version": "1.1.0",
   "version_status": "new_repository_baseline",
   "versioning_scheme": "MAJOR.MINOR.PATCH",
-  "internal_functions": [
-    "CHRONICLE",
-    "ATLAS"
-  ],
   "notes": [
-    "1.0.0は、このリポジトリで新たに管理を始めるためのバージョン。",
-    "元データのバージョン2.0.0は由来情報として記録。",
+    "VOLTはDIVEとは独立してバージョン管理する。",
+    "管理開始バージョンは1.0.0、現行管理バージョンは1.0.1。",
+    "元データのバージョン1.1.0は由来情報として記録。",
     "確認できない過去のリリース履歴は作成しない。",
-    "1.0.1では、プラグイン定義にRead/Write権限を追加し、READMEの重複記載を修正。"
+    "変更履歴はリポジトリルートのCHANGELOG.mdで管理する。"
   ]
 }

@@ -1,16 +1,19 @@
-# DIVE本体 登録内容
+# VOLT登録資料
 
-このフォルダは、GitHubリポジトリの `DIVE/` に配置する本体ファイル一式です。
+このフォルダには、VOLTの本体とChatGPT登録用パッケージに使うファイルを収録しています。VOLTはDIVEから独立したプラグインです。
 
 ## 含まれるもの
-- `plugin.json`：プラグイン定義
-- `.codex-plugin/plugin.json`：プラグイン表示・管理情報
-- `skills/dive-simulation/`：DIVEの動作指示と参照資料
-- `assets/dive_icon.png`：プラグインアイコン
-- `README.md`、`VERSION.json`、`CHANGELOG.md`：日本語の説明・バージョン・変更履歴
+- plugin.json：VOLTのプラグイン定義
+- .codex-plugin/plugin.json：表示名、アイコン、説明などの登録情報
+- skills/volt/：VOLTの動作仕様と参照資料
+- references/data_model.md：データモデル
+- assets/volt_icon.png：VOLTアイコン
+- README.md、VERSION.json：日本語の説明とバージョン情報
 
-## バージョンについて
-プラグイン定義の管理バージョンは、今回のGitHub管理開始方針に合わせて `1.0.0` にしています。入手できた元データのバージョンは `2.0.0` であり、その由来情報は `VERSION.json` に記録しています。
+変更履歴はリポジトリルートのCHANGELOG.mdだけで管理し、個別の変更履歴ファイルは登録用ZIPに含めません。DIVE用スキル、設定、アイコンは含めません。
+
+## バージョン
+現行管理バージョンは1.0.1、管理開始バージョンは1.0.0です。元データの由来バージョン1.1.0はVERSION.jsonに保持しています。
 
 ## 注意
-この一式は、入手できたDIVE再構成データを基にしています。元の完全なプラグインZIPの復元物ではありません。実際の環境でのインストール・動作確認は別途必要です。
+本体は入手できたVOLT資料を基に再構成したものです。元の完全なプラグインZIPの複製ではありません。登録後の実動作確認は対象環境で別途行う必要があります。

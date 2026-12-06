@@ -5,19 +5,19 @@
       "Write"
     ],
     "category": "Other",
-    "composerIcon": "./assets/dive_icon.png",
-    "logo": "./assets/dive_icon.png",
-    "developerName": "DIVE Project",
-    "displayName": "DIVE",
-    "shortDescription": "初回設定・ホーム画面・ATLAS・必須CHRONICLE保存を備えたシミュレーション環境。",
-    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、インストール相当の初回設定、ホーム画面、新規シミュレーション作成、既存シミュレーション再開、ヘルプを備えたユーザー主導の世界シミュレーション環境です。ATLASは設定と参考資料を管理し、CHRONICLEは毎ターン独立したTXT記録を作成・検証します。VOLTはDIVEと独立した外部SAVE／LOAD管理プラグインです。",
-    "defaultPrompt": "DIVEを起動し、初回ならインストール相当のライブラリ初期化と設定を行い、その後ホーム画面を表示してください。シミュレーション中は毎ターンCHRONICLEのTXT保存を必須実行し、保存確認前に次ターンへ進まないでください。ターン末尾にはCHRONICLE保存結果とATLAS更新要否を簡潔に表示してください。"
+    "composerIcon": "./assets/volt_icon.png",
+    "logo": "./assets/volt_icon.png",
+    "developerName": "VOLT Project",
+    "displayName": "VOLT",
+    "shortDescription": "DIVE用の独立した外部セーブ／ロード、世代・分岐・タイムライン管理。",
+    "longDescription": "VOLT（Virtual Operational Log & Timeline）はDIVEとは独立して動作する外部セーブ／ロード管理プラグインです。CHRONICLEの最新保存状態を確認したうえで不変スナップショットを作成し、世代管理、名前付き復元点、分岐、比較、整合性検証、追記専用操作ログを管理します。ロード時は差分と進行喪失の可能性を提示し、明示的な承認後に復元します。",
+    "defaultPrompt": "VOLTを使用してDIVEの状態をSAVE、LOAD、比較、分岐、一覧表示、整合性検証してください。実際のファイル書き込みと読み戻し検証が完了するまで成功と報告しないでください。"
   },
-  "name": "dive-simulator",
+  "name": "volt",
   "version": "1.0.1",
-  "description": "DIVEは、初回設定・ホーム画面・シミュレーション管理を備えた世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、毎ターンの記録保存を必須とします。VOLTは独立した外部セーブ／ロードシステムです。",
+  "description": "VOLTはDIVEから独立した外部SAVE／LOAD・世代・復元点・分岐・整合性管理システムです。",
   "author": {
-    "name": "DIVE Project"
+    "name": "VOLT Project"
   },
   "skills": "./skills"
 }

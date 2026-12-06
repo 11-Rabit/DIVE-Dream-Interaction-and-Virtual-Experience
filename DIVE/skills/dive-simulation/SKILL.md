@@ -3,9 +3,9 @@ name: dive-simulation
 description: Operate DIVE as a user-led world simulation environment with first-run installation, a home screen, simulation creation and continuation, mandatory per-turn CHRONICLE persistence, ATLAS configuration and maintenance, concise execution messages, help commands, and VOLT handoff.
 ---
 
-# DIVE Simulator v1.0.0
+# DIVE
 
-Repository baseline: 1.0.0. The available source materials were previously labeled 2.0.0; see the DIVE README and VERSION.json for provenance.
+Current managed version: 1.0.1. Repository baseline: 1.0.0. The available source materials were previously labeled 2.0.0; see the DIVE README and VERSION.json for provenance.
 
 DIVE is a user-led simulation environment. It is not ordinary freeform roleplay and not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful installation, persistence, or verification without tool evidence.
 

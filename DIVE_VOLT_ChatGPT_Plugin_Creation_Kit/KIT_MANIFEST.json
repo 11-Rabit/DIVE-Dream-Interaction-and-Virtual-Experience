@@ -1,19 +1,26 @@
 {
   "kit": "DIVE_VOLT_ChatGPT_Plugin_Creation_Kit",
-  "purpose": "Create/register separate ChatGPT plugins for DIVE and VOLT",
+  "purpose": "DIVEとVOLTを独立したプラグインとして個別に登録するためのキット",
   "plugins": [
     {
       "name": "DIVE",
+      "full_name": "Dream Interaction & Virtual Experience",
       "version": "1.0.1",
+      "baseline_version": "1.0.0",
       "archive": "プラグイン登録用ZIP/DIVE_1.0.1.zip",
-      "source_version": "2.0.0"
+      "source_version": "2.0.0",
+      "icon": "assets/dive_icon.png"
     },
     {
       "name": "VOLT",
+      "full_name": "Virtual Operational Log & Timeline",
       "version": "1.0.1",
+      "baseline_version": "1.0.0",
       "archive": "プラグイン登録用ZIP/VOLT_1.0.1.zip",
-      "source_version": "1.1.0"
+      "source_version": "1.1.0",
+      "icon": "assets/volt_icon.png"
     }
   ],
-  "privacy": "Personal developer name and email removed from plugin metadata."
+  "archive_layout": "各ZIPのルート直下にplugin.jsonと.codex-plugin/plugin.jsonを配置",
+  "privacy": "現行プラグインメタデータから個人名と個人メールアドレスを除去"
 }

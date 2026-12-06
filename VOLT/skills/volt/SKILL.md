@@ -3,9 +3,9 @@ name: volt
 description: Manage independent external save states, immutable generations, restore points, branches, comparisons, integrity, operation logs, and DIVE handoff. Support DIVE's home-screen LOAD FROM VOLT workflow and long-session save recommendations.
 ---
 
-# VOLT v1.0.0
+# VOLT
 
-Repository baseline: 1.0.0. The available source materials were previously labeled 1.1.0; see the VOLT README and VERSION.json for provenance.
+Current managed version: 1.0.1. Repository baseline: 1.0.0. The available source materials were previously labeled 1.1.0; see the VOLT README and VERSION.json for provenance.
 **Virtual Operational Log & Timeline**
 
 VOLT is an independent external save/load and timeline-management plugin. It does not run DIVE simulations and does not replace DIVE, ATLAS, or CHRONICLE.
