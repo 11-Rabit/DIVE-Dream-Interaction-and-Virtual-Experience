@@ -5,10 +5,21 @@ DIVEは、対話型の仮想体験やシミュレーションを管理するシ�
 
 ## システム構成
 
-- **DIVE**：シミュレーション本体です。初期設定、ホーム画面、シミュレーションの管理を担います。
-- **CHRONICLE**：DIVE内部の記録機能です。シミュレーションの各ターンを、個別のテキストファイル（`.txt`）として保存することを想定しています。
-- **ATLAS**：DIVE内部の資料管理機能です。シミュレーションの設定、世界観、参考資料などを整理・管理します。
-- **VOLT**：DIVEとは独立したセーブ・ロード・タイムライン管理システムです。
+- **DIVE**  
+  **正式名称：Dream Interaction & Virtual Experience**  
+  シミュレーション本体です。初期設定、ホーム画面、シミュレーションの管理を担います。
+
+- **CHRONICLE**  
+  **正式名称：Conversational History Recording Of Narrative Interactions Continuity Log Engine**  
+  DIVE内部の記録機能です。シミュレーションの各ターンにおける発言や進行内容を、個別のテキストファイル（`.txt`）として記録・保存します。
+
+- **ATLAS**  
+  **正式名称：Archive of Terms, Laws & Source-material**  
+  DIVE内部の資料管理機能です。シミュレーション開始時に設定や参考資料を登録し、それらを整理・管理するファイル群を作成します。設定や資料に変更があった場合に該当ファイルを更新します。
+
+- **VOLT**  
+  **正式名称：Virtual Operational Log & Timeline**  
+  DIVEとは独立した外部セーブ・ロード・タイムライン管理システムです。仮想世界の運用記録と時系列を管理します。
 
 CHRONICLEとATLASはDIVE内部の機能であり、独立したプラグインとしては扱いません。VOLTはDIVEとは別にバージョン管理します。
 
