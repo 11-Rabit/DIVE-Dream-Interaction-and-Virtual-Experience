@@ -6,7 +6,11 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.3 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.4 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+## 毎ターンの起動印
+進行中のDIVEシミュレーションでは、ユーザーがメッセージ先頭に付ける `#`、`!`、またはDIVEへの `@` メンションをターン起動印として扱います。推奨表記は `#DIVE`、`!DIVE`、`@DIVE` です。起動印は保存確認を要求する合図であり、ユーザーに「保存して」と毎回書かせません。
+
+起動印と物語入力がある場合は、直ちに必須ターンロックを実行し、CHRONICLEの記録・索引とATLASの更新判定を検証します。応答末尾には必ずCHRONICLEとATLASの結果を表示します。起動印だけ、または管理コマンドだけの場合は物語ターンを作らず、`NOT A STORY TURN`とATLASの`NOT REQUIRED`を末尾に表示します。起動印がないメッセージでも既存のDIVEターン規則は適用します。
 ## 各応答の必須ターンロック（会話の長さに関係なく適用）
 進行中シミュレーションでは、**ユーザーの各メッセージを受け取るたび、回答を作る前に**この節を実行します。会話が長い、直前に保存した記憶がある、要約が挟まった、メッセージが短い、物語が続いている、といった理由で省略してはいけません。
 
@@ -27,7 +31,7 @@ DIVE is a user-led simulation environment, not a background service. Perform rea
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.3 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.4 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -161,13 +165,17 @@ If atomic rename is unavailable, use a unique staging file and a copy-then-readb
 ### ターンごとのCHRONICLE・ATLAS確認
 各プレイターンの後、CHRONICLEの記録ファイルと索引を読み戻して確認し、そのターンで確定した情報をATLAS更新基準で分類します。永続性のある事実・ルール・人物設定等があればATLASを更新し、更新ファイルと改訂番号を読み戻して確認します。更新対象がなければ、理由を添えてNOT REQUIREDと記録します。毎ターン確認するだけでATLASへ同じ情報を重複追記しません。
 確認結果は不変のCHRONICLE本文に後付けせず、chronicle/turn_audit.jsonlへ1ターン1件で追記します。各行にはsimulation_id、branch_id、turn_id、CHRONICLE記録・索引の検証状態、ATLAS処理結果、更新ファイルと改訂番号、STATE状態、確認時刻、VOLT推奨フラグに加え、入力時のsource_state_as_of_turn、結果のstate_as_of_turn、loopback_statusを記録します。simulation・branch・turnの組み合わせで重複を防ぎ、同一内容の再試行は既存行を読み戻して確認し、競合時は停止します。
-各ターンの最後に次の運用ステータスを表示します。
+各物語ターンの応答の**最終行**に次の2つの必須結果を表示します。説明文や次の問いをこの2行の後に追加しません。管理操作・DIVE起動印のみの応答でも同じ欄を出し、該当しない処理はNOT A STORY TURN / NOT REQUIREDとします。
 - CHRONICLE: VERIFIED（記録と索引を確認）/ PENDING / ERROR / UNAVAILABLE
 - ATLAS: UPDATED（ファイル名・改訂番号・読み戻し確認）/ NOT REQUIRED（変更不要の理由）/ PENDING / ERROR / UNAVAILABLE
 - STATE: CURRENT / STALE / UNKNOWN
 - AUTO-SAVE: VERIFIED — turn ID + relative record path / FAILED / SESSION ONLY / NOT A STORY TURN
 - TURN CLOSEOUT: VERIFIED（CHRONICLE、必要なATLAS処理、STATE、監査行を確認）/ PARTIAL
 - LOOPBACK: CLOSED / OPEN / UNKNOWN / SESSION ONLY（根拠となる読み戻しに基づく）
+
+応答の最終2行は必ず次の形式にします。
+`CHRONICLE: VERIFIED — <turn_id> (<relative_path>)` / `FAILED — <reason>` / `NOT A STORY TURN — <reason>` / `SESSION ONLY — <turn_id>`
+`ATLAS: UPDATED — <file/revision>` / `NOT REQUIRED — <reason>` / `PENDING` / `ERROR`
 必要なATLAS更新に失敗した場合は未完了として明示し、成功扱いで次のターンへ進めません。ユーザーが永続保存なしで続けることを明示した場合は、その制限を表示します。監査ログを書けない場合も、実際に検証できた内容と記録未完了を分けます。
 
 ### VOLTへの30ターンごとの保存推奨
@@ -236,7 +244,8 @@ Keep the existing HOME, NEW, CONTINUE, LOAD FROM VOLT, SIMULATION MANAGER, LIBRA
 DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is closed, or guarantee background persistence. Actual file writes, readback, and checks must be performed with available tools. If the host cannot perform a required write, report `PENDING/ERROR` and do not claim success.
 
 ## 12. Commands
-- `@DIVE` / `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
+- `#DIVE` / `!DIVE` / `@DIVE` — 毎ターンの起動印（進行中は`#`、`!`の単独先頭記号も可）
+- `@DIVE HOME` / `@DIVE STATUS` / `@DIVE HELP`
 - `@DIVE NEW` / `@DIVE CONTINUE` / `@DIVE MANAGER` / `@DIVE LIBRARY` / `@DIVE DELETE` / `@DIVE RESTORE` / `@DIVE PURGE TRASH` / `@DIVE SETTINGS AUTO-PERSISTENT|SESSION ONLY`
 - `@DIVE AUDIT` — read-only consistency audit
 - `@DIVE AUTOSAVE STATUS` — read-only comparison of current save mode, latest record, audit receipt, and pending transaction

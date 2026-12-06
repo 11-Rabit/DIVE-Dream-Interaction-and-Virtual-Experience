@@ -10,12 +10,12 @@
     "developerName": "DIVE Project",
     "displayName": "DIVE",
     "shortDescription": "保存先診断・状態連携・分岐再開・復元可能な管理を備えた世界シミュレーション環境。",
-    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEは物語ターンを自動保存する不変履歴、STATEは再構成可能な現在状態です。各応答前に実ファイルから保存状態を再読込し、会話の長さに左右されずターンロックを実行します。保存先確認後は、通常の物語入力ごとにユーザーの保存指示を待たず記録し、応答前に読み戻します。保存に失敗したターンは完了扱いにしません。訂正は追記ログに、履歴からの再開は元分岐を保った子分岐に記録します。シミュレーション削除は復元可能なゴミ箱へ移し、VOLTの独立セーブは削除しません。DIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
-    "defaultPrompt": "DIVE v2.4.3 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTが既定。物語入力ごとにCHRONICLEへ自動保存し、応答前に記録・索引を読み戻す。ユーザー各入力の前に実ファイルを再読込し、毎回ターンロックを実行。物語応答はCHRONICLEの記録・索引・監査行・resume_capsuleの読み戻し確認後だけ返す。長い会話でも省略しない。保存失敗時は未完了IDを示して停止。"
+    "longDescription": "DIVE（Dream Interaction & Virtual Experience）は、ユーザー主導の世界シミュレーション環境です。ATLASは永続設定、CHRONICLEは物語ターンを自動保存する不変履歴、STATEは再構成可能な現在状態です。毎ターンの#・!・@起動印をDIVE起動合図として扱い、CHRONICLE保存とATLAS確認を行います。保存先確認後は、通常の物語入力ごとにユーザーの保存指示を待たず記録し、応答前に読み戻します。保存に失敗したターンは完了扱いにしません。訂正は追記ログに、履歴からの再開は元分岐を保った子分岐に記録します。シミュレーション削除は復元可能なゴミ箱へ移し、VOLTの独立セーブは削除しません。DIVE-VOLT-HANDOFF/1.0形式で検証状態を渡します。",
+    "defaultPrompt": "DIVE v2.4.4 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTが既定。物語入力ごとにCHRONICLEへ自動保存し、応答前に記録・索引を読み戻す。毎ターンの#・!・@起動印でDIVEターンロックを実行。CHRONICLE保存結果とATLAS更新結果を応答の最終2行に表示。長い会話でも省略しない。保存失敗時は未完了IDを示して停止。"
   },
   "name": "dive-simulator",
-  "version": "2.4.3",
-  "description": "DIVEは、各ユーザー入力での必須CHRONICLE保存、会話の長さに左右されないターンロック、検証済み状態のループバック、保存先診断、訂正ログ、任意ターンからの分岐、復元可能なシミュレーション削除を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
+  "version": "2.4.4",
+  "description": "DIVEは、毎ターンの#・!・@起動印、CHRONICLE保存とATLAS確認の末尾表示、検証済み状態のループバック、保存先診断、訂正ログ、任意ターンからの分岐、復元可能なシミュレーション削除を備えたユーザー主導の世界シミュレーション環境です。ATLASとCHRONICLEを内蔵し、VOLTと連携します。",
   "author": {
     "name": "DIVE Project"
   },

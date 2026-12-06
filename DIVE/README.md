@@ -1,7 +1,7 @@
 # DIVE
 
 - **正式名称**：Dream Interaction & Virtual Experience
-- **現行ChatGPTプラグインバージョン**：2.4.3
+- **現行ChatGPTプラグインバージョン**：2.4.4
 - **GitHub管理開始バージョン**：1.0.0
 - **元データの由来バージョン**：2.0.0
 
