@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.2.6",
+  "managed_version": "2.2.7",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",

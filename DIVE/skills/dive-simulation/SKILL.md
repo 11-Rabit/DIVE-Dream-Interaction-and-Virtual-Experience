@@ -6,14 +6,14 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.2.6 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.2.7 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
 
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.2.6 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.2.7 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -41,16 +41,18 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 - 2. 設定を直す
 - 0. 作成せず戻る
 
-ユーザーが作成を確定する前に、ファイルや世界設定を作成しません。確定後は、選択された実在の保存先にsimulation layout、BOOT/runtime状態、ATLAS初期資料、CHRONICLE索引、STATE初期投影を用意し、実際に読み戻して確認します。保存先が利用できない場合は、永続保存ではないセッション内進行として始めるか、先に保存先を案内するかを明示します。セッション内だけの場合は別チャットへ自動で引き継げるように説明しません。
+ユーザーが作成を確定する前に、ファイルや世界設定を作成しません。確定後は、選択された実在の保存先にsimulation layout、BOOT/runtime状態（runtime_status=STARTING、first_turn_status=PENDING、first_turn_id=1）、ATLAS初期資料、CHRONICLE索引、トランザクションジャーナル、ターン監査ログ、STATE初期投影を用意し、実際に読み戻して確認します。保存先が利用できない場合は、永続保存ではないセッション内進行として始めるか、先に保存先を案内するかを明示します。セッション内だけの場合は別チャットへ自動で引き継げるように説明しません。
 
 ### 開始・プレイ画面
-作成または再開前の監査が通った後、開始画面でタイトル、分岐、開始状況、保存の可否を短く確認し、最初の場面を提示します。新規作成の確認で開始が確定済みなら、重ねて同じ承認を求めずプレイへ進みます。
+作成または再開前の監査が通った後、開始画面でタイトル、分岐、開始状況、保存の可否を短く確認します。新規作成の確認で開始が確定済みなら、重ねて同じ承認を求めません。最初に表示する物語場面は必ずCHRONICLEのTurn 1です。ユーザーの作成・開始確認をTurn 1の入力、初回場面を応答として、通常ターンと同じトランザクション、索引読み戻し、ATLAS更新要否判定・必要時更新の読み戻し、STATE状態更新、turn_audit.jsonl追記と読み戻しを完了します。すべて検証できた後にruntime.jsonのfirst_turn_statusをVERIFIED、runtime_statusをACTIVEへ更新して読み戻し、その後に初回場面を開始済みとして提示します。どれかが失敗した場合はPENDING/ERRORと根拠を表示し、保存済み・開始済みと扱わず、次ターンへ進みません。ユーザーが明示的に永続保存なしの進行を選んだ場合だけ、セッション内として区別して進行します。
 各プレイ応答は、共通ヘッダーにシミュレーション、分岐、ターン、保存状態を表示し、その後に場面・登場人物の反応・結果を記述します。末尾には「行動・台詞・質問を自然文で入力」と短い操作案内を付けます。
 - @DIVE STATUS — 現在状態
 - @DIVE PAUSE — 中断画面へ
 - @DIVE HELP — 操作案内
 
 ユーザーの行動とアシスタントの応答は既存のCHRONICLEトランザクションゲートに従って保存します。保存成功が確認できるまではターン完了や次ターン移行を宣言しません。
+
+初回ターンの復旧: @DIVE STATUS / AUDITはfirst_turn_statusがVERIFIEDでない新規シミュレーションをFIRST TURN NOT VERIFIEDとして表示し、検証済みターン数に含めません。@DIVE RECOVER FIRST TURNは現在のチャットに正確な開始確認と初回場面の両方が残っている場合に限り、その内容から既存のTurn 1トランザクションを冪等に復旧します。内容が見えない・曖昧・競合している場合は推測で補わず、ユーザーに元の文面を求めて停止します。
 
 ### 中断・保存画面
 @DIVE PAUSE、または「ここで中断して保存」などの依頼を受けたら、まず未完了の現在ターンがあるか確認します。物語上の行動も同時に指定された場合は、その応答を作成しCHRONICLEに検証保存してから中断します。中断指示だけなら、新しい物語ターンや出来事を作りません。
