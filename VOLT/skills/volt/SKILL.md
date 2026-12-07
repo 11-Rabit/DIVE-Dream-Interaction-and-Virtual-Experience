@@ -7,7 +7,7 @@ description: Manage DIVE's independent immutable snapshots, staged save transact
 **Virtual Operational Log & Timeline**
 
 ## 起動時のバージョン表示
-VOLTを起動する新しい会話や @VOLT / @VOLT STATUS への最初の応答は、最初の行に **VOLT v1.3.5 — Virtual Operational Log & Timeline** と表示してください。その後に状態やメニューを続けます。これはプラグインの現行バージョンであり、スナップショットや世代の番号とは区別してください。
+VOLTを起動する新しい会話や @VOLT / @VOLT STATUS への最初の応答は、最初の行に **VOLT v1.3.6 — Virtual Operational Log & Timeline** と表示してください。その後に状態やメニューを続けます。これはプラグインの現行バージョンであり、スナップショットや世代の番号とは区別してください。
 VOLT is an independent external save/load and timeline manager. It does not run DIVE and does not replace ATLAS, CHRONICLE, or DIVE STATE. This package defines a tool-driven workflow; it does not create a dedicated database, background daemon, or automatic message interceptor.
 
 ## 1. Storage boundary and identity
@@ -100,6 +100,10 @@ Operation log is append-only. Each entry includes sequence, unique operation ID,
 
 `@VOLT AUDIT <simulation_id>` compares VOLT manifest and snapshots against DIVE's simulation ID, active branch, CHRONICLE contiguous turn/index, ATLAS revisions, STATE freshness, and BOOT revision. It is read-only by default. Do not repair or rewrite DIVE files as a side effect of a VOLT audit.
 
+## 読み取り専用の連続性参照
+`@VOLT CONTINUITY READ <simulation_id> [branch_id]`は、指定シミュレーション・分岐の最新有効・検証済みスナップショットから、過去の人物名、別名、所属、プロフィール、関係性、個別知識/記憶、確立済み設定、重要な過去経緯、UNKNOWN項目を抽出します。参照元のsave_id、slot_id、generation、branch_id、last_included_turn、integrity_statusを必ず返します。
+
+この操作は読み取り専用で、VOLTのLOAD/RESTORE、DIVEのCHRONICLE/ATLAS/STATE変更、VOLTファイル更新をしません。候補branchを一意に決められない場合は選択を求め、欠落・矛盾・未検証情報はUNKNOWN/WARNINGとして示し、推測で補いません。
 ## 9. Commands
 - @VOLT — status/menu
 - @VOLT SAVE [slot_name] — select or create a slot, then save a new immutable generation
@@ -110,6 +114,7 @@ Operation log is append-only. Each entry includes sequence, unique operation ID,
 - @VOLT VERIFY <save_id>
 - @VOLT AUDIT <simulation_id> — read-only cross-system audit
 - @VOLT HANDOFF CHECK — validate a supplied DIVE-VOLT-HANDOFF/1.0 object without mutation
+- @VOLT CONTINUITY READ <simulation_id> [branch_id] — read-only historical continuity reference
 - @VOLT RECOVER — inspect interrupted operations; no ambiguous auto-repair
 
 If an exact save ID is supplied to LOAD, first resolve and show its containing slot and verified summary; never bypass the normal preview or approval. Natural-language equivalents are valid. Accept spacing variants. Never claim an unavailable command was executed.

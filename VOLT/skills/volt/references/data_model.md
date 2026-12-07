@@ -37,3 +37,6 @@ Append-only, exactly-once by operation_id: sequence, operation_id, operation, ti
 - Differential saves require a verified full base, complete acyclic dependency chain, tombstones, and successful reconstruction test.
 - Unknown remains unknown; character knowledge is separate from objective world facts.
 - Only report hashes actually computed by an available tool.
+
+## CONTINUITY READ result
+Report source save_id, slot_id, generation, branch_id, last_included_turn, integrity_status, extracted past entities/settings/relationships, and UNKNOWN/WARNING items. Read-only: no LOAD, RESTORE, or data mutation.

@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.4.4",
+  "managed_version": "2.4.5",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
@@ -31,6 +31,9 @@
     "AUTO_PERSISTENTを既定化し、物語入力ごとに保存コマンドなしでCHRONICLE保存・読み戻しを行う規則を明示。書込み失敗時は物語応答を完了扱いにしない。",
     "長い会話・要約後に実ファイルから保存位置を再同期し、毎回ターン番号と相対記録パスをレシート表示。未保存の直近ターンがある場合は復旧まで進行停止。",
     "進行中シミュレーションではユーザー各入力を必須ターンロックに通し、毎ターンCHRONICLE・索引・監査行・resume_capsuleを読み戻し確認。長い会話でも省略しない。",
-    "毎ターンの#・!・@起動印を追加。各応答末尾にCHRONICLE保存結果とATLAS更新結果を表示。"
+    "毎ターンの#・!・@起動印を追加。各応答末尾にCHRONICLE保存結果とATLAS更新結果を表示。",
+    "初回Turn 1前にVOLT（あれば）とATLASを読み、CHRONICLE記録を必ず作成・検証する。",
+    "各ターン冒頭のVOLT→CHRONICLE→ATLAS参照と、ターン後のCHRONICLE保存・ATLAS判定/更新・STATE同期を次ターンへ継続するループを明記。",
+    "重大・省略禁止情報を出典とともに保持し、next_turn_directiveをresume_capsuleに保存・検証。"
   ]
 }

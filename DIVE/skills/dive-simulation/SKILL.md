@@ -6,7 +6,7 @@ description: Operate DIVE as a user-led world simulation with transactional CHRO
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.4 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.5 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 ## 毎ターンの起動印
 進行中のDIVEシミュレーションでは、ユーザーがメッセージ先頭に付ける `#`、`!`、またはDIVEへの `@` メンションをターン起動印として扱います。推奨表記は `#DIVE`、`!DIVE`、`@DIVE` です。起動印は保存確認を要求する合図であり、ユーザーに「保存して」と毎回書かせません。
 
@@ -21,6 +21,12 @@ DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への�
 5. 成功時だけ `AUTO-SAVE: VERIFIED — <turn_id> (<relative_path>)` を表示します。書込み・読み戻し・監査に失敗した場合は `AUTO-SAVE: FAILED` と未完了IDを表示して停止します。SESSION ONLYはユーザーが明示選択した場合だけで、永続保存済みとは表示しません。
 
 このゲートは起動時だけの手順ではなく、進行中シミュレーションの**毎回の応答に対する必須条件**です。直近のCHRONICLE記録を確認できない環境では、推測で続けず、保存先の再接続またはユーザーによる明示的なSESSION ONLY選択を案内します。
+## 初回ターンと全ターンの継続性ループ
+新規simulationの開始確認後、最初の物語応答を必ずCHRONICLE Turn 1として作成します。Turn 1の回答案を作る前に、最新の有効・検証済みVOLT参照（あれば）とATLASを読み、重大事項・省略禁止情報・未知事項を出典付きで整理します。Turn 1のCHRONICLE記録・索引、必要なATLAS判定、STATE、監査行を読み戻し検証するまで開始済みとして提示しません。
+
+以降、各物語ターンの冒頭で同一simulation/branchのVOLT最新有効セーブを読み取り専用で確認し、続けて最新CHRONICLE、ATLAS、STATEを再読込します。会話記憶や要約だけで重大情報を再現せず、参照元と未知事項を照合します。優先順位は確認済み直近CHRONICLE、ATLAS、VOLTの過去情報です。VOLTから現在状態を復元・巻き戻しせず、より新しいCHRONICLE/ATLASを上書きしません。参照できない情報はUNKNOWN/UNAVAILABLEと表示します。
+
+回答案を作った後、ユーザーへ返す前にCHRONICLEへ入力と回答案を保存し、記録と索引を読み戻します。ATLASは毎ターン読み込み、確定情報の更新要否を判定し、恒久情報だけ必要時に更新・検証します。次にSTATEを同期し、監査行を確認します。完了後、STATEの`resume_capsule`に次ターンIDと同じVOLT→CHRONICLE→ATLAS読込・CHRONICLE保存・ATLAS判定・STATE同期を繰り返す`next_turn_directive`を保存・読み戻します。次ターンは必ずこの命令から再開します。どの必須処理も失敗したら物語を完了扱いにせず停止します。
 ## 長い会話・再開時の保存ガード
 会話履歴や過去のアシスタント発言は保存証拠ではありません。長い会話の続き、チャット再開、会話要約後、または直近の保存状況に確信がないときは、物語を返す前に実ファイルからsave_mode、CHRONICLE索引、最後の記録、pending transaction、STATE、turn_auditを読み直します。保存済みターン番号を会話だけから推測しません。
 
@@ -31,7 +37,7 @@ DIVE is a user-led simulation environment, not a background service. Perform rea
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.4 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.4.5 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない

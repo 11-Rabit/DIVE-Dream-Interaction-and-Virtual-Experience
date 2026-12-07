@@ -30,3 +30,6 @@ Preflight reports observed storage operations. Optional write testing uses one u
 
 ## Long-chat recovery
 Do not use conversation memory or prior assistant claims as save evidence. On every narrative turn and after resume/summary, read actual runtime, CHRONICLE index/latest record, pending journal, STATE resume capsule, and turn audit. Display the verified turn ID and relative record path. If the latest story input has no matching record, recover only from exact available text; otherwise stop and report the gap.
+
+## Cross-system continuity loop
+First turn: read latest verified VOLT context and ATLAS, then commit and verify CHRONICLE Turn 1 before showing the opening. Each turn: read VOLT (read-only), latest CHRONICLE, ATLAS, and STATE; draft response; commit/read back CHRONICLE; classify and, when needed, update/read back ATLAS; synchronize/read back STATE and audit. Persist and verify a next_turn_directive in the resume capsule so the next turn repeats the same loop. Preserve critical facts with source references; missing facts remain UNKNOWN. VOLT never restores current DIVE state.
