@@ -10,11 +10,11 @@
     "developerName": "DIVE Project",
     "displayName": "DIVE",
     "shortDescription": "CHRONICLEを1件ずつ保存し、必要時のみVOLTを参照する世界シミュレーション。",
-    "longDescription": "DIVE 2.4.7は通常ターン開始時にATLASを参照し、過去情報が必要な場合のみVOLTを読み取り専用で参照します。ターン終了時はCHRONICLEの不変TXTを1件だけ保存・読戻し確認し、恒久情報がある場合だけATLASを更新します。通常ターンのSTATE、index、journal、audit生成は行いません。DIVE RECOVERYはユーザー確認後に未保存会話を復旧します。VOLTは独立した読取専用の過去情報参照です。",
-    "defaultPrompt": "DIVE v2.4.7 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTを既定とする。進行中の物語ターン開始時はATLASを参照し、過去情報の補完が必要な場合だけVOLTを読み取り専用で参照する。直近の出来事は現在の会話文脈を優先する。終了時はユーザー入力と応答を1件の不変CHRONICLE TXTに保存し、そのファイルを読み戻して確認する。通常ターンでCHRONICLE全件、STATE、索引、journal、監査ログを読み込まず、索引・journal・audit・STATE・resume_capsuleを作成・更新しない。恒久情報がある場合だけATLASを更新し、読戻し確認する。同じ処理を次のユーザー物語ターンにも適用し、長い会話・要約でも維持する。保存失敗時は保存済みと扱わず、次IDへ進まず、@DIVE RECOVERY / DIVE 復旧で正確な会話内容を確認して復旧する。既存のlegacy index/journal/STATEは管理・監査・復旧時の互換用に保持する。英語コマンドと表の日本語別名を同一処理へ正規化し、通常文中の語句だけでは実行しない。VOLT参照は読み取り専用。"
+    "longDescription": "DIVE 2.4.9は通常ターン開始時にATLASを参照し、過去情報が必要な場合のみVOLTを読み取り専用で参照します。ターン終了時はCHRONICLEの不変TXTを1件だけ保存・読戻し確認し、恒久情報がある場合だけATLASを更新します。通常ターンのSTATE、index、journal、audit生成は行いません。DIVE RECOVERYはユーザー確認後に未保存会話を復旧します。VOLTは独立した読取専用の過去情報参照です。",
+    "defaultPrompt": "DIVE v2.4.9 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTを既定とする。進行中の物語ターン開始時はATLASを参照し、過去情報の補完が必要な場合だけVOLTを読み取り専用で参照する。直近の出来事は現在の会話文脈を優先する。終了時はユーザー入力と応答を1件の不変CHRONICLE TXTに保存し、そのファイルを読み戻して確認する。通常ターンでCHRONICLE全件、STATE、索引、journal、監査ログを読み込まず、索引・journal・audit・STATE・resume_capsuleを作成・更新しない。恒久情報がある場合だけATLASを更新し、読戻し確認する。同じ処理を次のユーザー物語ターンにも適用し、長い会話・要約でも維持する。保存失敗時は保存済みと扱わず、次IDへ進まず、@DIVE RECOVERY / DIVE 復旧で正確な会話内容を確認して復旧する。既存のlegacy index/journal/STATEは管理・監査・復旧時の互換用に保持する。英語コマンドと表の日本語別名を同一処理へ正規化し、通常文中の語句だけでは実行しない。VOLT参照は読み取り専用。"
   },
   "name": "dive-simulator",
-  "version": "2.4.7",
+  "version": "2.4.9",
   "description": "DIVEは、通常ターンのCHRONICLE保存を1件の不変記録に簡略化し、ATLASと必要時のVOLTを参照するユーザー主導の世界シミュレーション環境です。DIVE RECOVERYと日本語コマンド別名に対応します。",
   "author": {
     "name": "DIVE Project"
