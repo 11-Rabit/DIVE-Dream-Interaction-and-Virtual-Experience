@@ -15,17 +15,17 @@ CHRONICLEとATLASはDIVE内部の機能で、独立プラグインではあり�
 
 | システム | 現行ChatGPTプラグインバージョン | 管理開始バージョン | 元データの由来バージョン |
 |---|---:|---:|---:|
-| DIVE | 2.4.5 | 1.0.0 | 2.0.0 |
+| DIVE | 2.4.7 | 1.0.0 | 2.0.0 |
 | VOLT | 1.3.6 | 1.0.0 | 1.1.0 |
 
 管理開始バージョンは、このリポジトリで新しい履歴を始めた時点の番号です。現行ChatGPTプラグインバージョンや元データの由来バージョンとは区別します。過去の履歴はルートのCHANGELOG.mdに記録します。
 
 ## 毎ターンの継続性プロトコル
 
-初回Turn 1前にVOLTの最新有効セーブ（あれば）とATLASを読み、CHRONICLEへTurn 1を保存・検証します。以後は各ターン開始時にVOLT（読み取り専用）→最新CHRONICLE→ATLAS→STATEを再読込し、重大事項・省略禁止情報・未知事項を出典付きで照合します。回答案作成後、返答前にCHRONICLE保存・検証、ATLAS更新判定・必要時更新、STATE同期を行い、次ターン用の同じ継続命令をresume_capsuleに保存します。VOLTの読み取り専用CONTINUITY READは現在状態を復元・変更しません。
+初回はATLASを読み、必要な場合だけVOLTを読み取り専用で参照し、Turn 1をCHRONICLEへ1件保存・読戻し確認します。通常ターンはATLASと必要時のみVOLTを参照し、直近の出来事は現在の会話を優先します。終了時はCHRONICLEに1件だけ追加し、恒久情報が生じた場合だけATLASを更新します。通常ターンではCHRONICLE全件、STATE、索引、journal、監査ログを読み込まず、新規STATE・索引・journal・監査ログも作成しません。既存の保存形式は後方互換のため保持します。VOLTは読み取り専用で現在状態を復元・変更しません。
 ## フォルダ構成
 
-- DIVE/：DIVE本体、スキル、アイコン、登録資料
+- DIVE/：DIVE本体、スキル、アイコン、登録資料。通常ターン仕様は`skills/dive-simulation/SKILL.md`、保存モデルは`skills/dive-simulation/references/`に収録
 - VOLT/：VOLT本体、スキル、アイコン、登録資料
 - DOCUMENTATION/：プロジェクト全体の状態・由来情報・運用資料
 - DIVE_VOLT_ChatGPT_Plugin_Creation_Kit/：個別登録用ZIP、Manifest、導入手順
@@ -33,7 +33,7 @@ CHRONICLEとATLASはDIVE内部の機能で、独立プラグインではあり�
 - VERSION.json：DIVE・VOLTの現行バージョン一覧
 - CHANGELOG.md：唯一の変更履歴
 
-各プラグインの登録用ZIPには、そのプラグインの定義、表示設定、スキル、参照資料、アイコン、説明資料を収録します。DIVEとVOLTは別々に登録してください。
+各プラグインの登録用ZIPには、そのプラグインの定義、表示設定、スキル、参照資料、アイコン、説明資料を収録します。シミュレーション保存先はリポジトリとは別のユーザー指定領域です。新規形式は`atlas/`と`chronicle/`を基本とし、`boot/runtime.json`、`state/`、index、journal、auditはライフサイクル管理や後方互換で必要な場合に限って扱います。VOLTデータは独立領域に置きます。DIVEとVOLTは別々に登録してください。
 
 ## 動作確認について
 

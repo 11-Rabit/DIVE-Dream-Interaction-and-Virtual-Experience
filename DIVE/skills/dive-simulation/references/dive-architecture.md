@@ -6,17 +6,17 @@
 - STATE: rebuildable current-state projection derived from CHRONICLE + ATLAS.
 - VOLT: independent immutable snapshots and restore operations.
 
-## Automatic turn transaction
-Persistent mode is the default. Every narrative user input triggers CHRONICLE persistence without a save command or per-turn consent. Stage and verify the exact response before returning it. Management commands do not allocate narrative turn IDs. If persistent writes fail, do not return a completed narrative turn; report failure and preserve recoverable transaction data.
+## Lightweight normal turn
+Persistent saving is the default and needs no per-turn consent. At turn start, read relevant ATLAS material and read VOLT only when historical context is needed (read-only). Use current conversation context for recent events. Do not read CHRONICLE, STATE, an index, audit log, or transaction journal in a normal turn. Continue the next numeric ID from the latest `CHRONICLE: VERIFIED` receipt in the same active conversation; if that receipt or simulation identity is unavailable, use explicit CONTINUE before narrative.
 
-## Turn transaction
-Read verified prior STATE + relevant ATLAS + CHRONICLE -> allocate idempotent turn key -> prepare journal -> write staging TXT -> readback compare -> promote final immutable TXT -> readback final -> update/readback index -> mark COMPLETE -> evaluate/update ATLAS -> rebuild/readback STATE -> append/readback turn audit including loopback status -> feed verified result into the next user turn. A failed CHRONICLE gate blocks turn completion. STATE failure does not erase a verified CHRONICLE record.
+## Normal turn persistence
+After drafting the response, create one immutable UTF-8 CHRONICLE TXT with the exact input and response, then read back that file. This single record is the normal turn's only created/updated file. Do not create a journal, duplicate index, audit log, STATE projection, resume capsule, or extra progress file. Only after CHRONICLE readback succeeds, optionally update ATLAS when the turn established durable facts. If CHRONICLE writing or readback fails, do not claim success or advance the ID; retain the exact turn in current context and direct the user to RECOVERY. Retries reuse the same simulation/branch/turn key and never overwrite a committed record.
 
 ## Recovery
-Scan journal and staging before new turn allocation. Resume only when identity and content match. Never overwrite committed records, invent missing dialogue, or allocate a second turn for the same idempotency key. Ambiguous collisions require review.
+RECOVERY is explicit, not part of every turn. Compare only the relevant current-conversation exchanges with the relevant CHRONICLE filenames/records; inspect a legacy index or transaction file only when it applies to a detected gap. Preview exact candidate text and proposed IDs, then ask the user to confirm before creating records. Reuse identical saved records, never overwrite committed records or create duplicates, and never invent missing dialogue. Stop at ambiguity and report the affected turn.
 
 ## Audit
-Read-only by default. Compare contiguous turn sequence, files/index, transaction journal, ATLAS revisions, STATE source turn/revisions, simulation ID, and branch ID. Repair requires explicit request and must preserve source records.
+Read-only by default and invoked explicitly. Compare the requested scope, using record filenames/content for new-format saves and existing indexes/journals only for legacy data. Repair requires an explicit request and must preserve source records.
 
 ## Runtime limits
 DIVE remains instruction-driven and tool-dependent. It cannot run in the background, intercept messages, or guarantee atomic writes. Report the actual verification method and limitations.
@@ -28,8 +28,8 @@ Corrections append to a branch-scoped ledger; source CHRONICLE records are never
 ## Storage and deletion
 Preflight reports observed storage operations. Optional write testing uses one unique diagnostic sentinel and cleans up only that file. User-requested simulation deletion moves its verified root into a recoverable trash area; restore checks for path collisions, and permanent purge requires separate confirmation.
 
-## Long-chat recovery
-Do not use conversation memory or prior assistant claims as save evidence. On every narrative turn and after resume/summary, read actual runtime, CHRONICLE index/latest record, pending journal, STATE resume capsule, and turn audit. Display the verified turn ID and relative record path. If the latest story input has no matching record, recover only from exact available text; otherwise stop and report the gap.
+## Long-chat continuation
+The standing turn instructions remain active after summaries. Within the same conversation, use the most recent verified save receipt to continue turn numbering without reopening files. After a new-chat resume or when no verified receipt is available, run explicit CONTINUE/STATUS and inspect only the latest record(s) needed to establish the next ID. If a gap is suspected, use RECOVERY with exact available text; otherwise stop and report uncertainty.
 
 ## Cross-system continuity loop
-First turn: read latest verified VOLT context and ATLAS, then commit and verify CHRONICLE Turn 1 before showing the opening. Each turn: read VOLT (read-only), latest CHRONICLE, ATLAS, and STATE; draft response; commit/read back CHRONICLE; classify and, when needed, update/read back ATLAS; synchronize/read back STATE and audit. Persist and verify a next_turn_directive in the resume capsule so the next turn repeats the same loop. Preserve critical facts with source references; missing facts remain UNKNOWN. VOLT never restores current DIVE state.
+First turn: read ATLAS and VOLT only when historical context is needed, then create and read back the single CHRONICLE Turn 1 record. Each later turn reads ATLAS, optionally reads VOLT read-only, and uses recent events from the conversation; then it creates and reads back one CHRONICLE record and updates ATLAS only for durable facts. The plugin instruction itself causes this same operation to apply to the next story turn; no resume-capsule file is needed. Preserve critical facts with source references; missing facts remain UNKNOWN. VOLT never restores current DIVE state.

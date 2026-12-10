@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.4.5",
+  "managed_version": "2.4.7",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
@@ -13,27 +13,10 @@
     "STATE"
   ],
   "notes": [
-    "現行ChatGPTプラグインのバージョンとGitHub登録キットを同期。",
-    "DIVE-VOLT-HANDOFF/1.0の共通JSONスキーマと、VOLTへ渡す監査済み状態の手順を追加。",
-    "ChatGPTプラグイン定義のRead/Write機能を復元。",
-    "CHRONICLEのトランザクション保存、復旧、STATE投影、既存のユーザー主導ルールを保持。",
-    "元データの由来バージョン2.0.0とGitHub管理開始バージョン1.0.0は履歴情報として維持。",
-    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。",
-    "起動時に現行プラグインバージョンを表示する案内を追加。",
-    "起動・選択・新規作成・プレイ・中断保存・再開の共通チャット疑似UIを追加。",
-    "毎ターンのCHRONICLE検証、ATLAS更新状態、30ターンごとのVOLT保存推奨を追加。",
-    "シミュレーション管理に対象IDと明示確認を伴う削除手順を追加。",
-    "各ターンの開始時に検証済みSTATE/ATLASを読み、保存・更新検証後の状態を次ターンに返すループバックを明文化。",
-    "保存先の操作可否診断と、確認済みの書込みテストを追加。",
-    "シミュレーション削除を復元可能なゴミ箱方式にし、復元と確認付き完全削除を追加。",
-    "CHRONICLEを保護する追記訂正ログと、検証済みターンからの非破壊ブランチ再開を追加。",
-    "初回ガイドを追加し、デモと永続保存を区別。",
-    "AUTO_PERSISTENTを既定化し、物語入力ごとに保存コマンドなしでCHRONICLE保存・読み戻しを行う規則を明示。書込み失敗時は物語応答を完了扱いにしない。",
-    "長い会話・要約後に実ファイルから保存位置を再同期し、毎回ターン番号と相対記録パスをレシート表示。未保存の直近ターンがある場合は復旧まで進行停止。",
-    "進行中シミュレーションではユーザー各入力を必須ターンロックに通し、毎ターンCHRONICLE・索引・監査行・resume_capsuleを読み戻し確認。長い会話でも省略しない。",
-    "毎ターンの#・!・@起動印を追加。各応答末尾にCHRONICLE保存結果とATLAS更新結果を表示。",
-    "初回Turn 1前にVOLT（あれば）とATLASを読み、CHRONICLE記録を必ず作成・検証する。",
-    "各ターン冒頭のVOLT→CHRONICLE→ATLAS参照と、ターン後のCHRONICLE保存・ATLAS判定/更新・STATE同期を次ターンへ継続するループを明記。",
-    "重大・省略禁止情報を出典とともに保持し、next_turn_directiveをresume_capsuleに保存・検証。"
+    "2.4.7: 通常ターン開始時はATLASと必要時のみのVOLTを参照し、終了時はCHRONICLE TXTを1件だけ追加・読戻し確認。恒久情報があればATLASを更新。",
+    "2.4.7: DIVE RECOVERYの確認付き冪等復旧と日本語コマンド別名を追加。通常ターンでSTATE、index、journal、audit、resume_capsuleを作成・更新しない。",
+    "既存シミュレーションのCHRONICLE TXT、legacy index/journal/audit、STATE、BOOT/runtime、枝分かれ、訂正、VOLT handoffは保持し、必要な管理コマンドで後方互換。",
+    "VOLTは独立した外部プラグインで、DIVEからの参照は読み取り専用。",
+    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。"
   ]
 }
