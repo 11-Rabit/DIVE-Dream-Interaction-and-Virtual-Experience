@@ -2,7 +2,7 @@
 
 ## 同梱ZIP
 - `プラグイン登録用ZIP/DIVE_2.4.9.zip`：DIVE
-- `プラグイン登録用ZIP/VOLT_1.3.6.zip`：VOLT
+- `プラグイン登録用ZIP/VOLT_1.3.7.zip`：VOLT
 
 DIVEとVOLTは別々に登録する独立プラグインです。CHRONICLE、ATLAS、STATEはDIVE内部の機能です。
 

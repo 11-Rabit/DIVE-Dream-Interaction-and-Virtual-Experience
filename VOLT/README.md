@@ -2,7 +2,7 @@
 
 - **正式名称**：Virtual Operational Log & Timeline
 - **名称の意味**：仮想世界の運用記録と時系列管理
-- **現行ChatGPTプラグインバージョン**：1.3.6
+- **現行ChatGPTプラグインバージョン**：1.3.7
 - **GitHub管理開始バージョン**：1.0.0
 - **元データの由来バージョン**：1.1.0
 
@@ -16,7 +16,7 @@ VOLTは名前付きスロットに不変のセーブ世代を保持します。�
 `@VOLT CONTINUITY READ <simulation_id> [branch_id]` は、指定シミュレーション・分岐の最新有効かつ検証済みスナップショットから、過去の人物名・別名・所属・プロフィール・関係性・個別知識/記憶・確立済み設定・重要な過去経緯・UNKNOWN項目を抽出します。参照元のsave ID、slot、generation、branch、収録ターン、整合性状態を報告します。この操作は読み取り専用で、LOAD/RESTOREやDIVEのCHRONICLE・ATLAS・STATE、VOLTファイルを変更しません。より新しいCHRONICLE/ATLASを上書きせず、欠落・矛盾はUNKNOWN/WARNINGとして示します。
 ## DIVEとの受け渡し
 
-VOLTは `DIVE-VOLT-HANDOFF/1.0` のJSONまたはファイルを受け取り、形式、ID、状態、CHRONICLEの連続検証済みターン、ATLAS、STATE、BOOTの情報を検査します。スキーマは `skills/volt/references/dive-volt-handoff-v1.schema.json` に収録しています。受け渡し内容はDIVE本体ファイルの独立した読み取り検証の代わりにはなりません。異なるチャットや保存領域間で自動共有されるとは仮定せず、必要に応じてJSONを貼り付けるかファイルとして渡します。
+VOLTは `DIVE-VOLT-HANDOFF/1.0` のJSONまたはファイルを受け取り、形式、ID、状態、CHRONICLEの連続検証済みターン、ATLAS、STATE、BOOTの情報を検査します。DIVE 2.4.9では通常ターン用のindex、journal、audit、STATEは作られないため、handoffで`MISSING` / `UNKNOWN`とされたこれらをSAVE要件にしません。スキーマは `skills/volt/references/dive-volt-handoff-v1.schema.json` に収録しています。受け渡し内容はDIVE本体ファイルの独立した読み取り検証の代わりにはなりません。異なるチャットや保存領域間で自動共有されるとは仮定せず、必要に応じてJSONを貼り付けるかファイルとして渡します。
 
 ## データ保護
 

@@ -11,11 +11,11 @@ Manifest fields: schema_version, simulation_id, updated_at, manifest_revision, s
 Slot entry: slot_id, display_name, simulation_id, branch_id, ordered save_ids[], latest_save_id, latest_generation, updated_at, integrity_status, verified_summary. A slot pointer changes only after the new immutable snapshot, manifest, and operation log pass readback verification.
 Legacy compatibility: when a manifest has save entries but no slots array, expose each verified existing save as a read-only legacy card. LOAD remains non-mutating until explicit approval. Do not claim the virtual card is persisted as a slot or rewrite the old manifest during LOAD. New saves use a newly chosen named slot; preserve legacy snapshots.
 
-Save entry: slot_id, save_id, generation, immutable file_path, created_at, simulation_time, branch_id, parent_save_id, chronicle_last_contiguous_verified_turn, state_revision, boot_revision, atlas_revisions[], status, validation, verified_summary, known_omissions[].
+Save entry: slot_id, save_id, generation, immutable file_path, created_at, simulation_time, branch_id, parent_save_id, chronicle_last_contiguous_verified_turn, optional state_revision and boot_revision, atlas_revisions[], status, validation, verified_summary, known_omissions[]. Missing state/boot revisions are null or omitted; never fabricate them.
 
 ## Snapshot and summary
 
-Snapshot fields: schema_version, simulation_id, slot_id, save_id, generation, created_at, created_by, branch_id, parent_save_id, simulation_state, boot_reference, atlas_references[], chronicle_references[], per_turn_audit_reference, state_reference, source_preflight, verified_summary, validation, warnings[], known_omissions[], and optional digest only when actually computed.
+Snapshot fields: schema_version, simulation_id, slot_id, save_id, generation, created_at, created_by, branch_id, parent_save_id, simulation_state, optional boot_reference, atlas_references[], chronicle_references[], optional index/audit/state references, source_preflight, verified_summary, validation, warnings[], known_omissions[], and optional digest only when actually computed. DIVE 2.4.9 normally has no per-turn index, audit, or STATE reference; record their absence rather than inventing references.
 
 Summary values must come from the immutable snapshot or its verified STATE reference: turn, world time, scene/location, known active characters/events, warnings, omissions, and integrity status. Unknown values remain UNKNOWN. Show the summary before the restore preview and approval. Do not make up missing story details.
 

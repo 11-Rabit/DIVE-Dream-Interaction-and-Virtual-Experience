@@ -1,3 +1,7 @@
+### VOLT 1.3.7
+- DIVE 2.4.9のCHRONICLE単一TXT方式と、index/audit/STATE/BOOTがoptionalなhandoffに対応。
+- 既存の不変SAVE/LOAD、スロット、世代、復旧、監査、CONTINUITY READは維持。
+
 ### DIVE 2.4.9
 - ChatGPT登録済みプラグインのHOME版数表示を2.4.9へ同期し、2.4.8で2.4.6と誤表示される不整合を修正。
 - 通常ターンのCHRONICLE単一記録保存、明示的RECOVERY、日本語コマンド別名をChatGPTプラグインへ反映。

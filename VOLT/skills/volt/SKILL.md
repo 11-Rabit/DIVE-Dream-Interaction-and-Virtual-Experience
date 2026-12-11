@@ -7,7 +7,7 @@ description: Manage DIVE's independent immutable snapshots, staged save transact
 **Virtual Operational Log & Timeline**
 
 ## 起動時のバージョン表示
-VOLTを起動する新しい会話や @VOLT / @VOLT STATUS への最初の応答は、最初の行に **VOLT v1.3.6 — Virtual Operational Log & Timeline** と表示してください。その後に状態やメニューを続けます。これはプラグインの現行バージョンであり、スナップショットや世代の番号とは区別してください。
+VOLTを起動する新しい会話や @VOLT / @VOLT STATUS への最初の応答は、最初の行に **VOLT v1.3.7 — Virtual Operational Log & Timeline** と表示してください。その後に状態やメニューを続けます。これはプラグインの現行バージョンであり、スナップショットや世代の番号とは区別してください。
 VOLT is an independent external save/load and timeline manager. It does not run DIVE and does not replace ATLAS, CHRONICLE, or DIVE STATE. This package defines a tool-driven workflow; it does not create a dedicated database, background daemon, or automatic message interceptor.
 
 ## 1. Storage boundary and identity
@@ -19,16 +19,18 @@ Every operation must bind exact `simulation_id`, `branch_id`, `save_id`, and gen
 Before SAVE or LOAD, obtain a structured handoff from DIVE containing:
 - simulation ID/title and active branch ID
 - highest contiguous verified CHRONICLE turn and exact record references
-- CHRONICLE gaps, duplicates, pending transactions, index status, and per-turn audit-ledger reference/status
+- CHRONICLE gaps, duplicates, pending transactions only when observed, and index status
 - ATLAS file names/revisions and validation status
-- STATE revision, `as_of_turn`, freshness, and source references
-- BOOT revision and active runtime state
+- STATE status/revision and BOOT status/revision only when checked; otherwise retain `MISSING` or `UNKNOWN`
 - unresolved conflicts, warnings, and known omissions
 
-Reject a normal verified SAVE if the latest contiguous CHRONICLE turn is pending, missing, or unverified. Do not silently promote a later isolated turn over an earlier gap. If STATE is stale, request DIVE to rebuild it from verified sources or record the stale condition as an explicit omission only if the user authorizes a degraded snapshot. Never present degraded snapshots as fully verified.
+### DIVE 2.4.9 compatibility
+DIVE 2.4.9 writes one immutable CHRONICLE TXT per ordinary story turn. It does not create or update a normal-turn index, transaction journal, audit log, STATE projection, or `resume_capsule`; BOOT/runtime data is optional lifecycle metadata. Do not require these files for a VOLT SAVE. Accept `chronicle.index_status` as `MISSING` or `UNKNOWN`, and `state.status` / `boot.status` as `MISSING` or `UNKNOWN` when those structures are absent or were not checked. Record them as omissions or warnings where material; their absence alone does not make an otherwise verified handoff invalid. Never relabel `UNKNOWN` as verified.
+
+Reject a verified SAVE if the handoff reports a missing turn, unresolved gap, duplicate conflict, pending transaction, identity mismatch, or an unverified referenced CHRONICLE record. Do not silently promote a later isolated turn over an earlier gap. A stale STATE is a warning and may require a degraded snapshot only when the requested snapshot depends on that unavailable projection. A `READY` label alone is insufficient: use direct record references and handoff evidence, performing detailed scans only for the explicit SAVE/LOAD/AUDIT operation.
 
 ### Versioned DIVE handoff contract
-Accept a pasted JSON object or handoff file using `DIVE-VOLT-HANDOFF/1.0`, defined by `skills/volt/references/dive-volt-handoff-v1.schema.json`. Validate protocol version, required fields, simulation/branch identity, status enums, contiguous CHRONICLE turn, index status, gaps, duplicates, pending transactions, ATLAS revisions, STATE freshness, BOOT revision, warnings, and omissions before SAVE. Reject malformed or unsupported protocol versions and request a regenerated handoff. A `READY` value is a DIVE claim, not proof: independently read and verify referenced source files when they are accessible. If they are not accessible in this chat or storage, say so and either stop or request an explicitly approved degraded snapshot. Never treat missing references as verified. Keep the handoff portable by using relative paths; do not assume DIVE and VOLT share a filesystem or can invoke each other directly. Do not request full transcripts when turn IDs and verified source references suffice.
+Accept a pasted JSON object or handoff file using `DIVE-VOLT-HANDOFF/1.0`, defined by `skills/volt/references/dive-volt-handoff-v1.schema.json`. Validate protocol version, required fields, simulation/branch identity, status enums, contiguous CHRONICLE turn, index status, gaps, duplicates, observed pending transactions, ATLAS revisions, STATE/BOOT statuses, warnings, and omissions before SAVE. Missing index, audit-ledger, STATE, or BOOT files are compatible with DIVE 2.4.9 when reported as missing/unknown; do not require a per-turn audit ledger. Reject malformed or unsupported protocol versions and request a regenerated handoff. A `READY` value is a DIVE claim, not proof: independently read and verify referenced source files when they are accessible. If they are not accessible in this chat or storage, say so and either stop or request an explicitly approved degraded snapshot. Never treat missing references as verified. Keep the handoff portable by using relative paths; do not assume DIVE and VOLT share a filesystem or can invoke each other directly. Do not request full transcripts when turn IDs and verified source references suffice.
 
 `@VOLT HANDOFF CHECK` performs validation only and must not write or restore data. Report the protocol version, identities, verified turn, readiness, mismatches, and missing evidence.
 
@@ -42,10 +44,10 @@ Show only slots that exist in the verified manifest. Each slot card displays slo
 ## 3. SAVE transaction
 Every save is a new immutable generation in a selected slot. Never overwrite a snapshot.
 1. Resolve exact simulation and branch, then select a compatible slot or create a named slot. Never silently cross simulation or branch boundaries. Resolve an optional parent snapshot.
-2. Run source preflight and confirm latest contiguous CHRONICLE turn, ATLAS revisions, STATE freshness, and BOOT revision.
+2. Run source preflight and confirm the latest contiguous CHRONICLE turn, ATLAS revisions, gaps, conflicts, and evidence status. Record optional index, audit, STATE, and BOOT as missing/unknown when DIVE 2.4.9 did not create or inspect them.
 3. Generate a unique save ID and next generation for that slot. Use a stable idempotency key for the save request so retrying an interrupted operation does not create duplicate generations.
 4. Create a transaction journal entry at `PREPARED`, including operation ID, idempotency key, intended snapshot path, manifest revision observed, and source references.
-5. Assemble the complete snapshot in staging. Include slot ID, DIVE runtime state, BOOT, ATLAS revision references, CHRONICLE turn/index and per-turn audit-log references, STATE projection, branch identity, parent snapshot, a concise verified save summary, warnings, omissions, and timezone-aware timestamp. Summary values come only from verified snapshot/STATE data; unknown values stay unknown.
+5. Assemble the complete snapshot in staging. Include slot ID, DIVE runtime state when known, optional BOOT/ATLAS/CHRONICLE/STATE source references, branch identity, parent snapshot, a concise verified save summary, warnings, omissions, and timezone-aware timestamp. For DIVE 2.4.9, use the single-turn TXT records and handoff evidence as CHRONICLE sources; do not fabricate an index, audit ledger, STATE, or BOOT reference. Summary values come from verified supplied data; unknown values stay unknown.
 6. Validate schema, required fields, simulation/branch identity, dependencies, referenced files, and snapshot completeness. Compute SHA-256 only if an available tool actually computes it; otherwise omit digest and state the verification method.
 7. Read back staged snapshot and compare exact content or computed digest. Mark `SNAPSHOT_VERIFIED` only after successful readback.
 8. Promote/copy to a unique immutable final path. Read back and verify the final snapshot.
@@ -74,7 +76,7 @@ Recovery must be idempotent. It must not create duplicate snapshots, duplicate l
 5. Require explicit user approval for the exact slot, generation/save ID, and restore scope. No approval means no mutation.
 6. Preserve the source snapshot and every later save generation. Never auto-merge branches.
 7. Restore to staging first. Verify every restored file and reference before switching the active-state pointer. If the host cannot safely switch pointers or perform a reversible replacement, stop rather than partially overwriting active data.
-8. Hand restored files to DIVE. DIVE must reread BOOT, ATLAS, CHRONICLE, STATE, runtime status, and index, then run its consistency audit.
+8. Hand restored files to DIVE. DIVE checks the restored files and references that actually exist and runs an explicit consistency audit. Do not require or auto-create index, audit ledger, STATE, or BOOT files when the DIVE 2.4.9 save format does not use them.
 9. Append and verify the LOAD operation log. Report restored slot/generation, turn/branch, audit result, and omissions.
 
 A separate timeline must be created as a new branch from the selected snapshot. Do not call a branch a merge. The original branch remains intact.
@@ -92,13 +94,13 @@ Never discard the base or a required delta. If any dependency is missing, mark t
 ## 7. Manifest, snapshot, and operation log
 Manifest per simulation: schema version, simulation ID, updated timestamp, manifest revision, slots array, saves array, branches array, latest save ID per branch and per slot, and pending transactions.
 Each slot entry: slot ID, display name, simulation ID, branch ID, ordered save IDs, latest save ID, latest generation, updated timestamp, integrity status, and a concise verified summary.
-Each save entry: slot ID, save ID, generation, immutable file path, created timestamp, simulation time, branch ID, parent save ID, Chronicle last contiguous verified turn, DIVE STATE revision, BOOT revision, ATLAS revisions, status, validation summary, verified save summary, and known omissions.
-Each snapshot includes the same identity plus complete restorable state or a documented full-base/delta dependency set, per-turn Chronicle audit reference, source references, validation, warnings, and a summary derived from verified state.
+Each save entry: slot ID, save ID, generation, immutable file path, created timestamp, simulation time, branch ID, parent save ID, Chronicle last contiguous verified turn, optional DIVE STATE/BOOT revisions, ATLAS revisions, status, validation summary, verified save summary, and known omissions. Missing STATE/BOOT revisions are null or omitted and are recorded as unknown/missing, not fabricated.
+Each snapshot includes the same identity plus complete restorable state or a documented full-base/delta dependency set, available CHRONICLE references, optional index/audit/STATE/BOOT references, source preflight, validation, warnings, and a summary derived only from verified supplied data. For DIVE 2.4.9, a per-turn audit reference is optional and normally absent.
 Operation log is append-only. Each entry includes sequence, unique operation ID, operation, timestamp, simulation ID, slot ID, save IDs, branch ID, status, and validation summary. Ensure exactly-once append by operation ID during recovery.
 ## 8. Integrity and cross-system audit
 `@VOLT VERIFY <save_id>` validates snapshot schema, identity, immutable path, digest if available, branch/parent links, manifest entry, operation-log references, and all DIVE source dependencies. Report `VERIFIED`, `WARNING`, `INCOMPLETE`, `INCOMPATIBLE`, or `FAILED`.
 
-`@VOLT AUDIT <simulation_id>` compares VOLT manifest and snapshots against DIVE's simulation ID, active branch, CHRONICLE contiguous turn/index, ATLAS revisions, STATE freshness, and BOOT revision. It is read-only by default. Do not repair or rewrite DIVE files as a side effect of a VOLT audit.
+`@VOLT AUDIT <simulation_id>` compares VOLT manifest and snapshots against DIVE's simulation ID, active branch, CHRONICLE contiguous turn and index status, ATLAS revisions, and STATE/BOOT only when those sources exist or were checked. For DIVE 2.4.9, absent index, audit ledger, STATE, or BOOT is shown as `MISSING` / `UNKNOWN`, not as a mismatch by itself. It is read-only by default. Do not repair or rewrite DIVE files as a side effect of a VOLT audit.
 
 ## 読み取り専用の連続性参照
 `@VOLT CONTINUITY READ <simulation_id> [branch_id]`は、指定シミュレーション・分岐の最新有効・検証済みスナップショットから、過去の人物名、別名、所属、プロフィール、関係性、個別知識/記憶、確立済み設定、重要な過去経緯、UNKNOWN項目を抽出します。参照元のsave_id、slot_id、generation、branch_id、last_included_turn、integrity_statusを必ず返します。

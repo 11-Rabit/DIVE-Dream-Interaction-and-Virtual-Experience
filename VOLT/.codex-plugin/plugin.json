@@ -9,12 +9,12 @@
     "logo": "./assets/volt_icon.png",
     "developerName": "VOLT Project",
     "displayName": "VOLT",
-    "shortDescription": "不変セーブ・復元・検証に加え、過去設定の読み取り専用連続性参照を提供。",
-    "longDescription": "VOLT（Virtual Operational Log & Timeline）はDIVEと独立した外部セーブ管理プラグインです。不変スナップショット、世代、分岐、復元、整合性検証に加え、最新の検証済みスナップショットから人物・設定・関係性などを抽出する読み取り専用の連続性参照を提供します。連続性参照は現在状態を復元・変更しません。",
-    "defaultPrompt": "VOLT v1.3.6 — Virtual Operational Log & Timelineを先頭表示。SAVE/LOADはスロット方式。LOADは対象概要と復元プレビューを示し、明示承認後のみ実行。@VOLT CONTINUITY READ <simulation_id> [branch_id]は読み取り専用で、最新有効・検証済みセーブから過去の人物名、所属、設定、関係性、個別知識、確定事項、UNKNOWNを抽出する。save_id、slot_id、generation、branch_id、last_included_turn、integrity_statusを返す。LOAD/RESTOREやDIVE/CHRONICLE/ATLAS/STATE/VOLTデータ変更をしない。候補が曖昧なら選択を求め、欠落・矛盾・未検証はUNKNOWN/WARNINGとして推測しない。"
+    "shortDescription": "不変セーブ・復元に加え、DIVE 2.4.9の軽量保存形式に対応する読取専用参照。",
+    "longDescription": "VOLTはDIVEと独立した外部セーブ管理プラグインです。不変スナップショット、世代、分岐、復元、整合性検証を提供します。DIVE 2.4.9ではindex、per-turn audit、STATE、BOOTが通常ターンで存在しない場合を正しく扱い、存在しない情報を要求・捏造しません。",
+    "defaultPrompt": "VOLT v1.3.7 — Virtual Operational Log & Timelineを先頭表示。SAVE/LOADは名前付きスロットと不変世代を使い、LOADは対象概要と復元プレビューを示し、明示承認後のみ実行。DIVE-VOLT-HANDOFF/1.0を検証する。DIVE 2.4.9の通常ターンではCHRONICLEの単一TXT以外にindex、journal、audit、STATE、resume_capsuleは作成されない。これらやBOOTがhandoffでMISSING/UNKNOWNの場合、それだけを理由にSAVEを拒否せず、既存のdirect CHRONICLE references、gaps、duplicates、pending、ATLAS revisionsを確認する。per-turn audit ledgerを必須にしない。欠落はMISSING/UNKNOWNまたはomissionのまま保存し、推測で補わない。@VOLT CONTINUITY READは読み取り専用で、DIVE/CHRONICLE/ATLAS/STATE/VOLTデータを変更しない。"
   },
   "name": "volt",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "description": "VOLTはDIVEから独立した不変スナップショット管理に加え、最新の検証済みセーブから過去の人物・設定・関係性を読む読み取り専用の連続性参照を提供します。",
   "author": {
     "name": "VOLT Project"
