@@ -1,7 +1,7 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "2.4.9",
+  "managed_version": "2.5.2",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
@@ -10,13 +10,14 @@
   "internal_functions": [
     "CHRONICLE",
     "ATLAS",
-    "STATE"
+    "STATE",
+    "VOLT"
   ],
   "notes": [
-    "2.4.9: 通常ターン開始時はATLASと必要時のみのVOLTを参照し、終了時はCHRONICLE TXTを1件だけ追加・読戻し確認。恒久情報があればATLASを更新。",
-    "2.4.9: DIVE RECOVERYの確認付き冪等復旧と日本語コマンド別名を追加。通常ターンでSTATE、index、journal、audit、resume_capsuleを作成・更新しない。",
-    "既存シミュレーションのCHRONICLE TXT、legacy index/journal/audit、STATE、BOOT/runtime、枝分かれ、訂正、VOLT handoffは保持し、必要な管理コマンドで後方互換。",
-    "VOLTは独立した外部プラグインで、DIVEからの参照は読み取り専用。",
+    "2.5.2: VOLTの名前付きslot、不変snapshot世代、比較、分岐、検証、監査、確認付き復元をDIVE内部機能として統合。通常ターンではVOLT領域にアクセスしない。",
+    "2.5.2: 既存standalone VOLTの保存領域は変更・削除せず、確認付きのコピー取り込みを追加。旧handoff形式は後方互換で保持。",
+    "通常ターンのCHRONICLE単一記録保存、DIVE RECOVERY、日本語コマンド別名を維持。STATE、index、journal、audit、resume_capsuleを通常ターンに作成・更新しない。",
+    "既存シミュレーションのCHRONICLE TXT、legacy index/journal/audit、STATE、BOOT/runtime、枝分かれ、訂正を保持し、必要な管理コマンドで後方互換。",
     "変更履歴はリポジトリルートのCHANGELOG.mdで管理。"
   ]
 }

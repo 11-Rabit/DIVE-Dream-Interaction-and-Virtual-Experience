@@ -1,19 +1,19 @@
 ---
 name: dive-simulation
-description: Operate DIVE as a user-led world simulation with lightweight per-turn CHRONICLE saves, explicit recovery, Japanese command aliases, optional state audits, ATLAS maintenance, and read-only VOLT handoff.
+description: Operate DIVE as a user-led world simulation with lightweight CHRONICLE saves, ATLAS, integrated VOLT snapshots, explicit recovery, audits, and Japanese command aliases.
 ---
 
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.4.9 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
+DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への最初の応答は、最初の行に **DIVE v2.5.2 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
 ## 通常ターンの継続保存ループ
 この節は進行中シミュレーションの各物語ターンに適用します。プラグインのこの指示を毎ターンの処理規則として使い、保存指示がCHRONICLE本文に書かれていることだけを次ターンの実行根拠にしません。DIVEはユーザー入力を受けて動作するため、バックグラウンドで保存を続けるサービスではありません。
 
 **ターン開始前**
 1. 現在の会話にある最新の `CHRONICLE: VERIFIED — <turn_id>` レシートと既知のsimulation/branchから次のターンIDを決めます。通常ターン開始時にCHRONICLE、索引、STATE、監査ログ、journalは読みません。新規チャットなどでsimulation/branchまたは次IDが分からない場合は、物語を始めず、管理操作の `CONTINUE` で保存データを確認します。
 2. 関連するATLAS情報を読みます。
-3. 過去の情報を補う必要がある場合だけ、該当simulation/branchの最新VOLTスナップショットを読み取り専用で参照します。VOLTからDIVEの現在状態を復元・巻き戻しません。
+3. 過去の情報を補う必要がある場合だけ、該当simulation/branchの最新VOLTスナップショットを参照します。VOLTの読取・保存・復元・検証は明示コマンド内で行い、通常ターンではVOLT領域にアクセスしません。
 4. 直近の出来事と会話内容は、現在の会話文脈を優先して把握します。詳細が不明なら推測せず確認します。
 
 **応答生成後**
@@ -25,7 +25,7 @@ DIVEを起動する新しい会話や @DIVE / @DIVE HOME / @DIVE STATUS への�
 CHRONICLE記録の保存・読み戻しに失敗したら、保存成功やターン完了と報告せず、その未完了ターンIDを保持して停止します。次の物語ターンを作る前に `@DIVE RECOVERY` / `DIVE 復旧` を案内します。元の入力・応答が確認できない場合は推測・捏造しません。通常ターンで索引、STATE、詳細監査、resume_capsule、LOOPBACK検証、CHRONICLE全件走査を行いません。
 
 ## 初回ターンと継続性
-新規simulationの開始確認後、初回の物語応答をCHRONICLE Turn 1として保存します。回答案を作る前にATLASを読み、過去の情報を補う必要がある場合だけ同一simulation/branchの最新VOLT情報を読み取り専用で参照します。初回の入力・応答を1件の記録ファイルに保存し、そのファイルを読み戻した後に開始済みと提示します。VOLT参照はDIVEの現在状態を復元・変更しません。
+新規simulationの開始確認後、初回の物語応答をCHRONICLE Turn 1として保存します。回答案を作る前にATLASを読みます。初回の入力・応答を1件の記録ファイルに保存し、そのファイルを読み戻した後に開始済みと提示します。通常の開始・継続ではVOLTを読みません。
 
 保存ループの継続根拠は上記の常設ターン規則と、直近の保存成功レシートです。次ターン指示用ファイルや`resume_capsule`を作成・更新しません。新しいチャットや会話の要約・再開時に未保存が疑われる場合は、管理操作として必要なCHRONICLEレコードだけを確認し、差や不確実さがあれば復旧コマンドへ進みます。
 DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
@@ -34,7 +34,7 @@ DIVE is a user-led simulation environment, not a background service. Perform rea
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v2.4.9 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v2.5.2 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。実際に読んだファイルと実行した読み戻し確認に基づいて表示し、見た目だけの「保存済み」を出さない
@@ -101,7 +101,7 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 2. 実在するboot/runtime.jsonのruntime_statusをPAUSEDに更新し、paused_at_turn、時刻、revisionを記録して読み戻します。既存ファイルがない場合は既存シミュレーションのデータを勝手に変更せず、必要な初期化を示してから安全に作成します。
 3. CHRONICLEの検証保存またはruntime状態の読み戻しに失敗した場合は、部分成功として具体的に表示します。永続的に中断・保存できたとは報告しません。
 4. 中断画面には、タイトル、分岐、保存済みの最終ターン、CHRONICLE / STATE / runtime状態、未解決項目を表示します。
-5. 操作は「1. このまま終了」「2. 再開」「3. VOLT用の受け渡しJSONを作成」「4. ホームへ」。VOLTへの受け渡しは独立操作です。JSONを作成しただけでVOLT保存を行ったとは言わず、ユーザーが別チャット等へ貼り付ける必要を説明します。
+5. 操作は「1. このまま終了」「2. 再開」「3. VOLTスナップショットを作成」「4. ホームへ」。選択された場合のみ明示的SAVEを実行します。旧standalone VOLTへのhandoffは別途明示された場合だけ作成します。
 
 ### 再開画面
 @DIVE CONTINUEまたは再開を選んだ場合は、simulation IDと分岐を解決し、最新CHRONICLE recordを必要な範囲で確認します。既存のlegacy index/journalやSTATE/BOOTがある場合は、そのシミュレーションの再開に必要なものだけ参照します。新規形式ではCHRONICLEファイル名と埋め込みIDを使い、index/journalを新設しません。
@@ -114,19 +114,19 @@ DIVEの画面は、チャット上で共通レイアウトを描く疑似UIで�
 HOME → シミュレーション選択 → 状態確認 → 続行 → 再開チェック → プレイ → 中断・保存 → 再開チェック → プレイ
 HOME → 新規作成案内 → 内容確認 → 作成・開始 → プレイ
 
-@DIVE LOAD FROM VOLTはこの流れの別入口です。VOLTから渡されたデータを受け取った場合も、DIVEのファイル確認と整合性監査を通してから再開します。異なるチャット、プラグイン、保存領域の間で自動共有されるとは仮定しません。
+@DIVE VOLT LOADはこの流れの別入口です。DIVE内のVOLTスナップショットを復元する際も、対象スナップショットを確認し、復元差分をプレビューしてユーザーの明示承認を得てから適用します。
 ## 1. System boundaries
 - **DIVE:** simulation lifecycle, runtime coordination, state reconstruction, and audit.
 - **ATLAS:** durable world facts, rules, character profiles, relationships, sources, and unresolved questions.
 - **CHRONICLE:** immutable chronological source of truth, one UTF-8 TXT per completed turn.
 - **STATE:** a derived current-state projection reconstructed from verified CHRONICLE records plus applicable ATLAS facts. It is a cache/index, not an independent source of truth.
-- **VOLT:** independent external snapshots, generations, branches, restore, comparison, and operation log.
+- **VOLT:** DIVE内蔵のスナップショット、世代、名前付きスロット、分岐比較、復元・検証機能。明示的な管理コマンドのみで動作します。
 - **BOOT:** per-simulation startup and operational settings.
 
-CHRONICLE records what happened; ATLAS defines durable facts; STATE summarizes what is currently true; VOLT preserves coherent restore points. Never let STATE overwrite source history or silently convert inference into fact.
+CHRONICLE records what happened; ATLAS defines durable facts; STATE summarizes what is currently true; VOLT preserves coherent restore points. Never let STATE overwrite source history or silently convert inference into fact. VOLT is an internal DIVE module, like ATLAS, not a separate plugin dependency for current DIVE workflows.
 
 ## 2. Storage layout
-A new simulation needs `atlas/` and `chronicle/`; `boot/runtime.json` is created only when a lifecycle feature needs it. `state/` and per-turn audit/index/journal files are optional management/legacy data, not normal-turn dependencies. VOLT storage must remain outside every DIVE simulation root. Use actual Library paths and inspect them; do not invent paths or claim that logical folders exist without verification.
+A new simulation needs `atlas/` and `chronicle/`; `boot/runtime.json` is created only when a lifecycle feature needs it. `volt/` is optional and created only by an explicit VOLT command. It holds immutable snapshot records, slot/generation metadata, and only minimum operation recovery data. `state/` and per-turn audit/index/journal files are optional management/legacy data, not normal-turn dependencies. Do not scan or write `volt/` during story turns. Existing standalone VOLT data remains untouched and may be imported through the explicit legacy import workflow. Use actual Library paths and inspect them; do not invent paths or claim that logical folders exist without verification.
 
 ## 3. CHRONICLE turn save
 Persistent saving is the default. During an active simulation, ordinary narrative input is one turn and needs no separate save request or per-turn consent. Management commands and questions outside the simulation do not use a narrative turn ID. `@DIVE PAUSE` alone does not create a new story event. If a message combines a management request with a story action, finish and save the story action first, then perform the requested management operation.
@@ -136,11 +136,10 @@ For each story turn, use the next ID from the latest verified receipt in the sam
 Do not require a staged transaction workflow, STATE synchronization, per-turn audit entry, `resume_capsule` update, LOOPBACK test, CHRONICLE read, or CHRONICLE-wide scan for an ordinary turn. These remain available for explicit recovery, status, or audit operations. ATLAS is read each turn and updated only when that turn establishes durable facts; read back any actual update. A failed optional ATLAS update must be reported separately and must not falsify CHRONICLE status.
 
 ### Turn loop continuity
-After a completed story response, the plugin's standing turn instructions above apply again to the next user story input. The next response starts by reading ATLAS, reading VOLT read-only only when additional historical context is needed, and using recent events from the current conversation. It then adds one CHRONICLE record for that input and response. This rule remains in force across long conversations and summaries; it is a request-driven instruction loop, not a background process. On a new chat or after a summary without a verified receipt, use the explicit `CONTINUE` or `RECOVERY` management flow to confirm the next ID before narrative.
+After a completed story response, the plugin's standing turn instructions above apply again to the next user story input. The next response starts by reading ATLAS and using recent events from the current conversation; it does not access VOLT. It then adds one CHRONICLE record for that input and response. This rule remains in force across long conversations and summaries; it is a request-driven instruction loop, not a background process. On a new chat or after a summary without a verified receipt, use the explicit `CONTINUE` or `RECOVERY` management flow to confirm the next ID before narrative.
 
 ### VOLTへの30ターンごとの保存推奨
-同一会話内で利用できる最新の検証済みターンIDを使い、30、60、90ターンなど30ターンごとの節目に達した後にVOLTへの外部セーブを推奨します。新しい会話で最後のターンIDが不明なら、管理操作で必要な範囲だけ確認するまで節目を推測しません。
-推奨は通知のみで、VOLT保存を自動実行したり、保存済みと記録したりしません。案内には対象シミュレーション、分岐、検証済みターンを示します。必要に応じて「@DIVE HANDOFF VOLTでJSONを作成し、VOLTのチャットで保存スロットを選んでください」と案内します。DIVEとVOLTがチャットや保存領域を共有すると仮定しません。ユーザーがその節目の推奨を不要とした場合は閉じ、次の30ターン節目まで繰り返しません。
+同一会話内の最新検証済みターンが30、60、90など30ターンごとの節目に達した場合、必要なら`DIVE VOLT SAVE`で名前付きslotにsnapshotを作る選択肢を提示できます。自動保存はしません。ユーザーが希望した場合のみ明示操作として保存前検証と読戻しを行います。新しい会話で最後のターンIDが不明なら節目を推測しません。旧standalone VOLTへのhandoffが必要な場合だけ`DIVE HANDOFF VOLT`を案内します。
 ## 4. CHRONICLE recovery
 `@DIVE RECOVERY` / `DIVE 復旧` is the user-invoked recovery flow for story turns visible in the current conversation but absent from the relevant CHRONICLE records. Do not run it automatically on every turn.
 
@@ -188,18 +187,34 @@ On `@DIVE CONTINUE`, `@DIVE STATUS`, or after a long-chat resume/summary without
 元分岐やその後の記録は変更・削除しません。新しいchild branchを作り、parent_branch_idとfork_turn_id=Nを記録します。CHRONICLEはNまでを親分岐の不変記録への相対参照として継承し、N+1以降だけ新分岐に書きます。ターンIDは分岐内の連続番号を維持します。STATEはN時点の検証済みCHRONICLEと、`effective_from_turn <= N` の訂正ログ、当時のATLASスナップショットから再構築します。当時のATLASスナップショットがなければ、Nまでの不変資料から再構成・読み戻し検証して新分岐用スナップショットを作ります。
 
 当時のATLAS改訂・訂正状態を復元できない、参照元記録が欠けている、取引が保留中、または分岐マニフェスト・STATEを書いて確認できない場合は、分岐を作らず停止します。最新ATLASを過去に遡って誤適用しません。一意のbranch_idを割当て、マニフェストとSTATEをステージング領域で作成・読戻し検証します。両方が通った後にだけbranch_status=READYにし、active_branch_idを切替えて読み戻します。途中で失敗したら未完了分岐をPENDINGとして保持し、元分岐をactiveのままにします。最初の新規ターンはN+1です。
-## 9. VOLT handoff
+## 9. 内蔵VOLTスナップショット管理
+通常ターンではこの節のファイルを読み書きしません。SAVE / LOAD / RECOVER / AUDITなどの明示的な管理コマンドでのみ実行します。
+
+- `volt/manifest.json`はsimulation IDごとの名前付きslot、世代、最新save ID、分岐、作成日時、検証状態を管理します。
+- `volt/snapshots/<save_id>.json`は不変の完全復元可能なスナップショット本文です。対象simulation/branch、親save、世代、連続検証済みCHRONICLEターン、ATLAS改訂、検証済みの復元対象データ、要約と欠落情報を含めます。差分形式は完全なbaseと全依存を検証できる場合のみ許可します。状態ファイルは存在・検証できた場合のみ含め、不明な値を埋めません。
+- `volt/operations.jsonl`は明示VOLT操作の追記記録です。操作IDで冪等にし、重複操作を復旧時に二重計上しません。途中処理用データは該当操作が未完了の間だけ最小限保持し、正常完了後に不要なステージングを残しません。
+- SAVEは最新の連続検証済みCHRONICLE recordと対象ATLAS改訂を確認し、未解決ギャップ・重複・ID不一致・未検証recordがあれば停止します。名前付きslotに新しい不変generationを追加し、書込み後に読み戻してmanifestとの対応を確認します。既存世代は上書きしません。
+- LOADは保存元、slot/generation、分岐、復元対象と現在との差分、後続進行への影響を提示し、明示承認後にのみ復元します。ステージングで復元物を読み戻し検証してから切替えます。既存CHRONICLEや旧snapshotは消去・上書きせず、時間線を分ける必要がある場合は新しいbranchを提案します。安全に切替えられない場合は停止します。
+- LISTとCOMPAREは対象を特定して読み取り、比較結果を提示します。BRANCHは指定saveの身元と整合性を検証し、既存履歴を変更せず新しい名前付き復元起点を作ります。
+- VERIFYは指定snapshot、ID、世代、親子リンク、manifestとの対応、利用可能なダイジェストを照合します。AUDITは読み取り専用でDIVEソースとVOLT manifest/snapshotsを照合します。欠落したSTATE/BOOT/indexは実際の状態どおりMISSING/UNKNOWNとし、それだけで不整合扱いしません。
+- RECOVERは中断したVOLT操作だけを調べ、記録と実ファイルから一意に安全な場合だけ冪等に完了します。曖昧・競合時は停止し、推測で修復しません。
+- CONTINUITY READは最新の検証済みsnapshotから履歴情報を読み取り専用で返します。参照元save/slot/generation/branch/turn/integrityを示し、DIVEソースやVOLTを変更しません。
+- IMPORT LEGACYはユーザー提供またはこの環境から実際にアクセスできる外部VOLTデータのみを調査し、出所・候補・重複・不確実性をプレビューします。ユーザーの明示確認後にだけDIVE内`volt/`へ複製・変換し、元データは削除も移動もしません。別チャットの保存領域を自動で読めるとは仮定しません。形式や内容が検証できない場合は取り込みません。
+
+通常のDIVE `SAVE`はCHRONICLE保存の意味を維持します。スナップショット操作は必ず`DIVE VOLT SAVE`など名前空間付きコマンドで指定し、動作の曖昧さを避けます。
+
+## 10. 旧VOLT handoff互換
 When available, include relative references to the CHRONICLE turn records with their actual verification status. For legacy data, include an existing turn audit only if it was actually maintained. Do not create turn audits for a new-format simulation solely for handoff.
 
 Before handing off to VOLT, emit a `DIVE-VOLT-HANDOFF/1.0` JSON object that conforms to `references/dive-volt-handoff-v1.schema.json`. Include the exact simulation and branch IDs; highest contiguous verified CHRONICLE turn, index status (`MISSING` or `UNKNOWN` when no index is used), gaps, duplicates, pending transactions only when actually observed, and relative record references; ATLAS revisions; STATE and BOOT only when explicitly checked; warnings; and omissions. Set `overall_status` to `READY` only when all required source checks pass, `DEGRADED` for explicitly disclosed incomplete but usable state, and `BLOCKED` when safe SAVE preflight cannot pass. Use `null` or `UNKNOWN` for unavailable values; never infer them. Do not include full transcripts, secrets, personal data, or absolute local paths. Present the JSON as a copyable block or save the same JSON as a handoff file when the available storage permits. A handoff summarizes evidence; it does not substitute for VOLT's own validation of files it can access. VOLT must not snapshot an unverified turn as complete.
 
-## 10. Existing DIVE behavior retained
-Keep the existing HOME, NEW, CONTINUE, LOAD FROM VOLT, SIMULATION MANAGER, LIBRARY MANAGER, SETTINGS, HELP, user-agency, NPC-autonomy, time/causality, and parameter-ownership rules. Do not change the user's simulation facts or silently merge histories.
+## 11. Existing DIVE behavior retained
+Keep the existing HOME, NEW, CONTINUE, SIMULATION MANAGER, LIBRARY MANAGER, SETTINGS, HELP, user-agency, NPC-autonomy, time/causality, and parameter-ownership rules. Do not change the user's simulation facts or silently merge histories.
 
-## 11. Status honesty and runtime limitations
+## 12. Status honesty and runtime limitations
 DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is closed, or guarantee background persistence. Actual file writes, readback, and checks must be performed with available tools. If the host cannot perform a required write, report `PENDING/ERROR` and do not claim success.
 
-## 12. Commands
+## 13. Commands
 - `#DIVE` / `!DIVE` / `@DIVE` — 毎ターンの起動印。進行中は`#`または`!`だけの先頭記号も可
 - `@DIVE HOME` / `STATUS` / `HELP` / `NEW` / `CONTINUE` / `SAVE` / `LOAD`
 - `@DIVE MANAGER` / `LIBRARY` / `DELETE` / `RESTORE` / `PURGE TRASH`
@@ -211,10 +226,10 @@ DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is c
 - `@DIVE CHECK STORAGE [WRITE TEST]` / `TUTORIAL`
 - `@DIVE RETURN TO TURN <N>` / `@DIVE REWIND <N>` — 検証済みターンから子分岐を作成
 - `@DIVE CORRECT <turn_id>` — 元CHRONICLEを変えずに確認済み訂正を追記
-- `@DIVE LOAD FROM VOLT` / `HANDOFF VOLT` — VOLT情報を読み取り専用で参照・受け渡し
+- `@DIVE VOLT SAVE|LOAD|LIST|COMPARE|BRANCH|VERIFY|AUDIT|RECOVER|CONTINUITY READ|IMPORT LEGACY` — 内蔵スナップショット管理。LOAD/IMPORTはプレビュー後の明示確認が必要
+- `@DIVE HANDOFF VOLT` — 旧standalone VOLTとの互換用ハンドオフを作成
 - `@ATLAS STATUS|LIST|ADD|CHECK|EXPORT`
 - `@CHRONICLE STATUS|LIST|EXPORT|AUDIT|RECOVER`
-- `@VOLT`と既存のVOLTコマンド
 
 ### 日本語別名とコマンド正規化
 日本語別名は下記の英語コマンドと同じ処理へ正規化します。日本語専用の別処理を作りません。
@@ -244,16 +259,24 @@ DIVE is instruction-driven. It cannot intercept messages, run while ChatGPT is c
 | `DIVE RECOVER FIRST TURN` | `DIVE 初回ターン復旧` |
 | `DIVE RETURN TO TURN <N>` / `REWIND <N>` | `DIVE ターン <N> から分岐` / `DIVE 巻き戻し <N>` |
 | `DIVE CORRECT <turn_id>` | `DIVE 訂正 <turn_id>` |
-| `DIVE LOAD FROM VOLT` | `DIVE VOLTから参照` |
 | `DIVE HANDOFF VOLT` | `DIVE VOLTへ引き継ぎ` |
+| `DIVE VOLT SAVE` | `DIVE VOLT 保存` |
+| `DIVE VOLT LOAD` | `DIVE VOLT 読込` / `DIVE VOLT 読み込み` |
+| `DIVE VOLT LIST` | `DIVE VOLT 一覧` |
+| `DIVE VOLT COMPARE` | `DIVE VOLT 比較` |
+| `DIVE VOLT BRANCH` | `DIVE VOLT 分岐` |
+| `DIVE VOLT VERIFY` | `DIVE VOLT 検証` |
+| `DIVE VOLT AUDIT` | `DIVE VOLT 監査` |
+| `DIVE VOLT RECOVER` | `DIVE VOLT 復旧` |
+| `DIVE VOLT CONTINUITY READ` | `DIVE VOLT 継続性参照` |
+| `DIVE VOLT IMPORT LEGACY` | `DIVE VOLT 旧データ取込` |
 | `ATLAS STATUS` / `LIST` / `ADD` / `CHECK` / `EXPORT` | `ATLAS 状態` / `一覧` / `追加` / `確認` / `出力` |
 | `CHRONICLE STATUS` / `LIST` / `EXPORT` / `AUDIT` / `RECOVER` | `CHRONICLE 状態` / `一覧` / `出力` / `監査` / `復旧` |
 | `DIVE CORRECT <turn_id>` | `DIVE 訂正 <turn_id>` |
-| `DIVE HANDOFF VOLT` / `LOAD FROM VOLT` | `DIVE VOLT 引き渡し` / `DIVE VOLT から読込` |
 | `DIVE RECOVER FIRST TURN` | `DIVE 初回ターン復旧` |
 | `ATLAS STATUS|LIST|ADD|CHECK|EXPORT` | `ATLAS 状態|一覧|追加|確認|出力` |
 | `CHRONICLE STATUS|LIST|EXPORT|AUDIT|RECOVER` | `CHRONICLE 状態|一覧|出力|監査|復旧` |
 
-コマンドはメッセージ先頭の `@DIVE`、`DIVE`、または該当する `@ATLAS` / `@CHRONICLE` / `@VOLT` 呼び出しとして解釈します。英語コマンドは大文字・小文字を区別せず、余分な空白を正規化します。複合コマンドは長い一致（例：`RECOVER FIRST TURN`）を先に判定します。日本語別名も先頭のコマンド句との完全一致で判定し、後続のターン番号・ID・ファイル名・引数は一文字も翻訳・変更せず渡します。通常文中にコマンド名の一部があるだけでは実行しません。自然文で明確な操作依頼は通常の意図として処理し、番号メニューを強制しません。
+コマンドはメッセージ先頭の `@DIVE` または `DIVE` 呼び出しとして解釈します。英語コマンドは大文字・小文字を区別せず、余分な空白を正規化します。複合コマンドは長い一致（例：`VOLT CONTINUITY READ`）を先に判定します。日本語別名も先頭のコマンド句との完全一致で判定し、後続のターン番号・ID・ファイル名・引数は一文字も翻訳・変更せず渡します。通常文中にコマンド名の一部があるだけでは実行しません。自然文で明確な操作依頼は通常の意図として処理し、番号メニューを強制しません。
 
-`DIVE SAVE`は現在の会話にある最新の物語ターンをCHRONICLEへ保存・確認します。未保存候補があればRECOVERYと同じプレビュー・確認手順を使い、既保存なら重複作成しません。`DIVE LOAD`は実在する保存済みシミュレーションの選択・再開案内です。VOLTからの読込みは明示的な`LOAD FROM VOLT`だけで行い、VOLTは読み取り専用参照として扱います。
+`DIVE SAVE`は現在の会話にある最新の物語ターンをCHRONICLEへ保存・確認します。未保存候補があればRECOVERYと同じプレビュー・確認手順を使い、既保存なら重複作成しません。`DIVE LOAD`は実在する保存済みシミュレーションの選択・再開案内です。スナップショットは必ず`DIVE VOLT ...`として呼び出し、通常ターンのCHRONICLE保存と混同しません。

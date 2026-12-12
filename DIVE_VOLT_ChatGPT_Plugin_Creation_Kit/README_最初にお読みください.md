@@ -1,13 +1,13 @@
 # DIVE・VOLT ChatGPTプラグイン作成キット
 
 ## 同梱ZIP
-- `プラグイン登録用ZIP/DIVE_2.4.9.zip`：DIVE
-- `プラグイン登録用ZIP/VOLT_1.3.7.zip`：VOLT
+- `プラグイン登録用ZIP/DIVE_2.5.2.zip`：現行DIVE（VOLT機能を内蔵）
+- `プラグイン登録用ZIP/VOLT_1.3.7.zip`：既存VOLTセーブ互換用のstandalone版
 
-DIVEとVOLTは別々に登録する独立プラグインです。CHRONICLE、ATLAS、STATEはDIVE内部の機能です。
+DIVE 2.5.2ではCHRONICLE、ATLAS、STATE、VOLTをDIVE内の機能として扱います。standalone VOLTは旧保存領域との互換用に残しています。既存VOLT保存は自動移動・削除されず、実ファイルがアクセス可能またはユーザー提供済みの場合、DIVEのIMPORT LEGACYで確認後にコピーできます。
 
 ## バージョンと通常ターン処理
-DIVE 2.4.9では通常ターンの開始時にATLASを参照し、過去情報が必要な場合だけVOLTを読み取り専用で参照します。ターン終了時はCHRONICLE recordを1件だけ追加して読戻し確認し、恒久情報がある場合だけATLASを更新します。STATE、index、journal、auditは通常ターンでは作成・更新しません。保存抜けが疑われる場合は `@DIVE RECOVERY` / `DIVE 復旧` で内容を確認します。
+DIVE 2.5.2の通常ターン開始時はATLASを参照し、直近の出来事は現在の会話を使います。終了時はCHRONICLE recordを1件だけ追加して読戻し確認し、恒久情報がある場合だけATLASを更新します。通常ターンではSTATE、index、journal、audit、VOLTを参照・更新しません。VOLTスナップショットは`DIVE VOLT ...`管理コマンド時のみ扱います。保存抜けが疑われる場合は `@DIVE RECOVERY` / `DIVE 復旧` を使用します。
 
 ## パッケージ構成
 `DIVE/`と`VOLT/`に本体定義・スキル・参照資料・アイコンを置きます。`DIVE_VOLT_ChatGPT_Plugin_Creation_Kit/`に登録ZIP、Manifest、導入手順があります。シミュレーション保存データはリポジトリ外のユーザー指定保存領域に置かれます。新規simulationは`atlas/`と`chronicle/`を使い、`boot/runtime.json`はライフサイクル機能が必要な場合のみ作成します。`state/`、index、journal、auditは管理操作または旧データ互換のために保持します。

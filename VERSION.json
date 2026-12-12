@@ -4,7 +4,7 @@
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "components": {
     "DIVE": {
-      "managed_version": "2.4.9",
+      "managed_version": "2.5.2",
       "baseline_version": "1.0.0",
       "source_version": "2.0.0",
       "version_source": "ChatGPT plugin release"
@@ -16,6 +16,6 @@
       "version_source": "ChatGPT plugin release"
     }
   },
-  "version_note": "DIVE 2.4.9では通常ターンのファイル処理をCHRONICLE 1件追加保存へ簡略化。ATLASと必要時VOLTのみを参照し、DIVE RECOVERYと日本語コマンド別名を追加。 VOLT 1.3.7はDIVE 2.4.9のhandoffにおけるoptional index/audit/STATE/BOOTに対応。",
+  "version_note": "DIVE 2.5.2でVOLTのスナップショット機能をDIVE内部へ統合。通常ターンはATLAS参照、CHRONICLE 1件保存に限定し、VOLT領域は管理コマンド時のみ使用。standalone VOLT 1.3.7と既存保存は互換用に保持し、確認付きコピー取り込みに対応。",
   "history_policy": "過去のリリース履歴は確認できる記録のみを記載する。"
 }

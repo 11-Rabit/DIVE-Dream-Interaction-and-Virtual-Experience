@@ -3,7 +3,13 @@
 ## Simulation layout
 
 New simulation data uses `SIMULATIONS/<simulation_id>_<slug>/atlas/` and `chronicle/` as its normal-turn storage. A small `boot/runtime.json` may be created for lifecycle commands; `state/` is optional management/legacy data and is not written during normal turns. Branch manifests are created only when an explicit branch operation needs them. Recoverable soft-deleted simulations use a sibling `.dive-trash/` directory inside the same DIVE storage root.
-VOLT remains in independent storage, never inside a simulation root.
+VOLT is a DIVE-managed optional module at `volt/`, created only by explicit snapshot-management commands. Existing standalone VOLT storage remains independent and untouched; legacy imports copy into this directory only after preview and explicit confirmation.
+
+## Integrated VOLT snapshots
+
+`volt/manifest.json` indexes named slots and immutable generations for the simulation. Each slot records slot_id, display_name, simulation_id, branch_id, ordered save_ids, latest_save_id, latest_generation, updated_at, and integrity_status. Snapshot files use `volt/snapshots/<save_id>.json` and include save_id, slot_id, generation, simulation_id, branch_id, parent_save_id, created_at, last contiguous verified CHRONICLE turn, ATLAS revisions, only source revisions actually checked, a complete restorable source payload (or a verified full-base/delta dependency set), validation summary, omissions, and a concise verified summary. Never fabricate missing STATE/BOOT revisions. Snapshot payloads are intentionally stored only for explicit VOLT saves, never per ordinary turn.
+
+`volt/operations.jsonl` is append-only management data and is written only for explicit VOLT operations. Operation IDs make recovery idempotent. Any staging data exists only while an operation is incomplete and is retained only when needed for explicit recovery. No VOLT manifest, snapshot, or operation record is read or written during ordinary narrative turns. LOAD requires a restore preview and explicit approval, and never overwrites immutable CHRONICLE records. Legacy external VOLT import previews provenance and conflicts, copies rather than moves source data, and never deletes the original.
 
 ## Boot runtime status
 

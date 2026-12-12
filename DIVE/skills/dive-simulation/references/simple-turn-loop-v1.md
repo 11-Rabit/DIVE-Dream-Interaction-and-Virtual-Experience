@@ -4,7 +4,7 @@ This is the persistent instruction loop for ordinary story turns. It applies aga
 
 ## Before drafting
 1. Read ATLAS for stable world facts, characters, relationships, rules, and durable unresolved details.
-2. Read VOLT read-only only when historical information is missing from the current conversation or ATLAS. Never LOAD or RESTORE VOLT as part of this reference.
+2. Do not access VOLT during an ordinary turn. Use the current conversation for recent events; explicit `DIVE VOLT CONTINUITY READ` is a management command when historical context is missing.
 3. Use the active conversation for recent events. Do not read CHRONICLE, STATE, index, audit logs, transaction journals, or recovery metadata during a normal turn.
 4. If the simulation identity or next turn ID is unavailable from the current conversation's latest verified receipt, use explicit CONTINUE before narrative.
 

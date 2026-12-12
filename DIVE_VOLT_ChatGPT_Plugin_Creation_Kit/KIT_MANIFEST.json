@@ -1,13 +1,13 @@
 {
   "kit": "DIVE_VOLT_ChatGPT_Plugin_Creation_Kit",
-  "purpose": "DIVEとVOLTをChatGPT上で独立プラグインとして管理し、個別登録するためのキット",
+  "purpose": "DIVE 2.5.2の登録キット。VOLTスナップショット機能はDIVEに内蔵し、standalone VOLTは既存保存との互換用に保持",
   "plugins": [
     {
       "name": "DIVE",
       "full_name": "Dream Interaction & Virtual Experience",
-      "version": "2.4.9",
+      "version": "2.5.2",
       "baseline_version": "1.0.0",
-      "archive": "プラグイン登録用ZIP/DIVE_2.4.9.zip",
+      "archive": "プラグイン登録用ZIP/DIVE_2.5.2.zip",
       "source_version": "2.0.0",
       "handoff_protocol": "DIVE-VOLT-HANDOFF/1.0",
       "icon_in_archive": "assets/dive_icon.png"
