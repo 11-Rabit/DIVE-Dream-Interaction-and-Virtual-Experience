@@ -1,0 +1,17 @@
+{
+  "kit": "DIVE_ChatGPT_Plugin_Kit",
+  "purpose": "DIVE 3.0.2を登録・更新する唯一のChatGPTプラグインキット。CHRONICLE、ATLAS、VOLTをDIVEに統合。",
+  "plugins": [
+    {
+      "archive": "プラグイン登録用ZIP/DIVE_3.0.2.zip",
+      "icon_in_archive": "assets/dive_icon.png",
+      "source_version": "2.0.0",
+      "version": "3.0.2",
+      "baseline_version": "1.0.0",
+      "full_name": "Dream Interaction & Virtual Experience",
+      "name": "DIVE"
+    }
+  ],
+  "archive_layout": "ZIPのルート直下にplugin.jsonと.codex-plugin/plugin.jsonを配置",
+  "privacy": "プラグイン定義とZIPから個人名および個人メールアドレスを除去"
+}

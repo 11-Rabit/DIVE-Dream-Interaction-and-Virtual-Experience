@@ -1,3 +1,18 @@
+# DIVE 3.0.2 - 2026-12-13
+
+- ChatGPT版登録後の旧VOLT連携スキーマと旧preflight資料の残存を解消し、DIVE内蔵VOLTの参照資料に一本化。
+- 登録キットとプラグイン定義を3.0.2へ同期。
+
+# [DIVEのコマンドとVOLT機能を一体化] - 2026-12-13
+
+## DIVE 3.0.0
+- トップレベルコマンドをHOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDの11個に整理。
+- シミュレーション管理、ライブラリ、中断、削除・ゴミ箱、設定・BOOT編集、チュートリアル、訂正をHOMEのメニューへ移動。
+- VOLTの名前付きslot、世代snapshot、比較、分岐、復元、検証、監査、復旧をDIVE内に統合し、ChatGPTの別VOLTプラグインを削除。
+- CHRONICLE RECOVERYで欠落ターンを明示し、復旧できた記録は個別にVERIFIEDとして保存し、GAPSを別表示。
+- 登録キットをDIVE一つに統合し、別VOLTのソース・ZIP・handoff定義を整理。
+- ユーザーが持つ保存データはプラグイン削除の対象に含めない。
+
 ### VOLT 1.3.7
 - DIVE 2.4.9のCHRONICLE単一TXT方式と、index/audit/STATE/BOOTがoptionalなhandoffに対応。
 - 既存の不変SAVE/LOAD、スロット、世代、復旧、監査、CONTINUITY READは維持。

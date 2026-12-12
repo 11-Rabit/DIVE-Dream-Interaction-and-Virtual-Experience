@@ -9,13 +9,13 @@
     "logo": "./assets/dive_icon.png",
     "developerName": "DIVE Project",
     "displayName": "DIVE",
-    "shortDescription": "CHRONICLE、ATLAS、VOLTを備えた世界シミュレーション。スナップショットは明示操作時のみ。",
-    "longDescription": "DIVE 2.5.2はCHRONICLE、ATLAS、VOLTを内蔵します。通常ターン開始時はATLASを参照し、終了時にCHRONICLEの不変TXTを1件だけ保存・読戻し確認します。恒久情報がある場合だけATLASを更新し、通常ターンでSTATE、VOLT、索引、journal、auditを参照・更新しません。DIVE VOLTコマンドで名前付きslot、世代snapshot、比較、分岐、検証、監査、確認付き復元を管理します。既存standalone VOLT保存は確認付きで取り込めます。",
-    "defaultPrompt": "DIVE v2.5.2 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTを既定とする。進行中の物語ターン開始時はATLASを参照し、直近の出来事は現在の会話を優先する。終了時はユーザー入力と応答を1件の不変CHRONICLE TXTに保存して読み戻す。通常ターンでCHRONICLE全件、STATE、VOLT、索引、journal、監査ログを読み込まず、索引・journal・audit・STATE・resume_capsule・VOLTデータを作成・更新しない。恒久情報がある場合だけATLASを更新する。同じ手順を次ターンにも継続し、長い会話・要約後も維持する。保存失敗時は次IDへ進まず、@DIVE RECOVERY / DIVE 復旧で正確な会話を確認する。スナップショット管理は@DIVE VOLT SAVE/LOAD/LIST/COMPARE/BRANCH/VERIFY/AUDIT/RECOVER/CONTINUITY READ/IMPORT LEGACYの明示コマンド時だけ実行する。LOADとIMPORTは内容をプレビューしユーザーの明示確認を得る。既存の外部VOLTセーブは自動移動・削除しない。日本語別名も同一コマンド処理へ正規化し、通常文中の語句だけでは実行しない。"
+    "shortDescription": "主要コマンドを11個に整理。管理操作はHOME配下、VOLT機能はDIVE内蔵。",
+    "longDescription": "DIVE 3.0.2はCHRONICLE、ATLAS、VOLTを内蔵します。トップレベルの入口はHOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDの11個です。ライブラリ、中断、削除、設定・BOOT編集、チュートリアル、訂正などはHOMEのメニューから操作します。通常ターン開始時はATLASを参照し、終了時はCHRONICLEの不変TXTを1件だけ保存・読戻し確認します。恒久情報がある場合だけATLASを更新し、通常ターンでSTATE、索引、journal、auditを参照・更新しません。VOLTは過去情報の補完が必要な場合だけ読み取り専用で参照します。RECOVERYは欠落番号を調べ、正確に残るターンを復旧し、欠落が残っても個々の記録をVERIFIEDで保存してGAPSを示し、保存ループを継続します。",
+    "defaultPrompt": "DIVE v3.0.2 — Dream Interaction & Virtual Experienceを先頭表示。AUTO_PERSISTENTを既定とする。トップレベルコマンドはHOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDのみ。削除・ゴミ箱・チュートリアル・ライブラリ・中断・名前変更・設定・BOOT編集・訂正はHOMEから分岐するメニューで扱う。BACKUPはVOLT SAVE、RESTOREはVOLT LOAD。VOLT、ATLAS、CHRONICLEはそれぞれ管理メニューを開く。通常の物語ターン開始時はATLASを参照し、直近の出来事は会話を優先する。終了時は入力と応答をCHRONICLEの不変TXT 1件に保存して読み戻す。通常ターンでCHRONICLE全件、STATE、索引、journal、auditを読まず、過去情報の補完が必要な場合を除きVOLTも参照せず、ATLASは恒久情報がある場合だけ更新する。同じ保存指示を要約後も含む次のターンへ継続する。RECOVERYは保存位置・欠落ターンを確認し、現在の会話から正確に再現できる本文だけを承認後に保存する。欠落が残る場合も検証できたrecordはVERIFIEDとしGAPSを明記し、次IDと保存ループを継続する。英語/日本語の11コマンドは同一機能へ正規化し、通常文中の語句だけでは実行しない。"
   },
   "name": "dive-simulator",
-  "version": "2.5.2",
-  "description": "DIVEはCHRONICLE、ATLAS、VOLTを備えたユーザー主導の世界シミュレーション環境です。VOLTスナップショット管理は明示コマンド時のみ実行します。",
+  "version": "3.0.2",
+  "description": "DIVEはCHRONICLE、ATLAS、VOLTを内蔵した世界シミュレーション環境です。操作を11個の主要コマンドとHOME配下の管理メニューに整理しました。",
   "author": {
     "name": "DIVE Project"
   },
