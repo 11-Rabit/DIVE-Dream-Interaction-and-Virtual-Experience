@@ -1,24 +1,26 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "3.0.2",
+  "managed_version": "4.0.0",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
-  "version_status": "synced_from_chatgpt",
+  "version_status": "source_updated_pending_plugin_release",
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "internal_functions": [
     "CHRONICLE",
     "ATLAS",
     "STATE",
-    "VOLT"
+    "INDEX",
+    "VOLT",
+    "NEXT TURN DIRECTIVE"
   ],
   "notes": [
-    "3.0.2: トップレベルコマンドを11個に整理し、管理機能をHOME/VOLT/ATLAS/CHRONICLEのメニューへ集約。",
-    "3.0.2: CHRONICLE RECOVERYで欠落番号を明示し、記録ごとのVERIFIEDを維持。復旧後の次ターン保存ループを継続。",
-    "3.0.2: VOLTのバックアップ、世代、復元、比較、監査、復旧をDIVE内蔵機能として統合。旧ユーザー保存データは削除しない。",
-    "通常ターンのCHRONICLE単一記録保存、ATLAS参照、STATE等を毎ターン更新しない軽量処理を維持。",
-    "既存simulationのCHRONICLE、ATLAS、BOOT、枝分かれ、STATEは管理操作と必要時の互換用に保持。",
-    "変更履歴はリポジトリルートのCHANGELOG.mdで管理。"
+    "4.0.0: BOOTを廃止し、起動・再開・中断をDIVEの指示に統合。代替コンポーネントは追加しない。",
+    "4.0.0: VOLTを同一プラグイン内の独立Skillとして追加。",
+    "4.0.0: 各ターンのNEXT TURN DIRECTIVEを原文記録と同一CHRONICLE TXTに補助情報として付加。",
+    "4.0.0: STATE/INDEXを派生管理ビューとして定義し、通常ターンの追加ファイル処理を禁止。",
+    "3.0.2以前の変更履歴はCHANGELOG.mdを参照。",
+    "既存simulationの履歴は外部データとして保持し、明示的な移行プレビュー・承認なしに変更しない。"
   ]
 }

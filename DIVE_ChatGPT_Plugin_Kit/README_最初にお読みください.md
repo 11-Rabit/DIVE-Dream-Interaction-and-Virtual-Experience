@@ -1,14 +1,9 @@
-# DIVE ChatGPTプラグイン登録キット
+# DIVE ChatGPT Plugin Kit
 
-## 同梱ZIP
-- `プラグイン登録用ZIP/DIVE_3.0.2.zip`：唯一のDIVEプラグイン（CHRONICLE、ATLAS、VOLT内蔵）
+The current archive is プラグイン登録用ZIP/DIVE_4.0.0.zip. It contains a single DIVE plugin with two Skills: DIVE and VOLT.
 
-DIVE 3.0.2ではCHRONICLE、ATLAS、STATE、VOLTを一つのプラグインにまとめています。旧standalone VOLTプラグインと登録キットは統合後に削除します。ユーザーの既存VOLTバックアップデータはプラグイン削除の対象ではありません。
+The eleven top-level commands are HOME, HELP, SAVE, LOAD, BACKUP, RESTORE, VOLT, ATLAS, CHRONICLE, RECOVERY, and REWIND. Japanese aliases call the same actions.
 
-## バージョンと通常ターン処理
-DIVE 3.0.2のトップレベルコマンドはHOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDです。通常ターンはATLAS参照とCHRONICLE record 1件の保存・読戻しに限定します。欠落ターンはRECOVERYで照合し、正確な本文が残らない場合はGAPSとして示し、ほかの検証済み記録の保存は継続します。
+Each story turn writes one CHRONICLE TXT containing the exact transcript and an updated NEXT TURN DIRECTIVE. Normal turns do not generate extra STATE, INDEX, audit, journal, or continuation files. DIVE handles startup, resume, and pause; BOOT is retired without a replacement.
 
-## パッケージ構成
-プラグイン本体は`DIVE/`、登録キットはこのフォルダです。シミュレーション保存データはリポジトリ外のユーザー指定保存領域に置きます。通常ターンは`atlas/`と`chronicle/`を使い、`volt/`、`boot/runtime.json`は明示的な管理操作でのみ利用します。
-
-詳細は `説明資料/導入・登録手順.md` を参照してください。変更履歴はリポジトリルートの`CHANGELOG.md`を参照してください。
+User simulation data is stored outside this kit. Nothing here contains the history that would be needed to migrate existing simulations.

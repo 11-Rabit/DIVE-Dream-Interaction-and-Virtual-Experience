@@ -1,3 +1,11 @@
+# DIVE 4.0.0 - 2026-12-18
+
+- BOOT完全廃止。起動・再開・中断をDIVEの指示へ統合し、代替コンポーネントは設けない。
+- VOLTを同じChatGPTプラグイン内の独立Skillとして収録。DIVEとVOLTの2 Skill、プラグインキットは一つ。
+- 各物語ターンにNEXT TURN DIRECTIVEの7項目を生成し、原文を置き換えず同じCHRONICLE TXTに付加。次ターンに照合する運用を追加。
+- STATEをSimulation Timeline & Entity-state、INDEXをInformation Navigation & Data EXplorerとして定義。INDEXは人物ごとの知識状態6分類と出典を保持し、通常ターンのファイル更新対象から除外。
+- 既存シミュレーション履歴の安全なCHRONICLE移行手順を追加。元記録・分岐・ID対応・重複・欠落を保持/明示する。実データがないため移行自体は未実施。対象はLAWYER、World Trigger / KUON Astra、WORLD 001 / Eien Minato。Pokémonは対象外。
+- 通常ターンの軽量な1 CHRONICLE record + 必要時ATLAS更新を維持。
 # DIVE 3.0.2 - 2026-12-13
 
 - ChatGPT版登録後の旧VOLT連携スキーマと旧preflight資料の残存を解消し、DIVE内蔵VOLTの参照資料に一本化。

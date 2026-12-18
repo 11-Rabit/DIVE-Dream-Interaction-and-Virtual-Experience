@@ -1,30 +1,19 @@
-# DIVEプロジェクトの状態
+# DIVE project status
 
-## 現行構成
+- Current ChatGPT plugin source release target: 4.0.0
+- Package: one private DIVE plugin containing DIVE and VOLT Skills
+- Main simulation data (ATLAS, CHRONICLE, STATE, INDEX, VOLT) is outside this repository and is not modified here.
 
-- ChatGPTプラグイン：DIVE 3.0.2（CHRONICLE、ATLAS、VOLTを内蔵）
-- 旧standalone VOLTプラグイン、専用登録キット、handoff形式：統合に伴い削除
-- プラグイン登録用キット：DIVE一つ
+## 4.0.0 design
 
-## 主な設計
+BOOT is retired with no replacement component. DIVE instructions handle start, resume, and pause. Each story turn must add one immutable CHRONICLE TXT with exact input and response plus a refreshed seven-field NEXT TURN DIRECTIVE. Normal turns do not write STATE, INDEX, journal, audit, or extra continuation files. ATLAS changes only when durable facts arise. VOLT runs as an independent specialist Skill inside the same plugin; ChatGPT host skill selection is request-driven, not a guaranteed direct call.
 
-トップレベルコマンドはHOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDです。ライブラリ、中断、削除・ゴミ箱、チュートリアル、シミュレーション名・設定・BOOT編集、訂正はHOMEから開きます。
+## Historical CHRONICLE migration
 
-通常ターンはATLAS参照、CHRONICLEへの単一TXT保存に限定します。VOLTの名前付きslot、世代バックアップ、比較、分岐、復元、検証、監査はDIVE内のVOLTメニューから管理します。
+Targets documented for a future migration: LAWYER, World Trigger / KUON Astra, WORLD 001 / Eien Minato. Pokémon is excluded. This checkout contains no simulation history files, so none of these archives have been rebuilt. The documented workflow requires accessible source records, exact transcript preservation, a preview of duplicates/gaps and old-to-new turn IDs, explicit approval, and readback of every migrated record.
 
-CHRONICLEのrecordは内容と識別情報を読み戻せた場合に個別にVERIFIEDとします。欠落ターンはGAPSに分けて表示し、履歴全体が連続しているとは扱いません。正確な本文が会話に残る欠落のみ確認後に復旧し、復旧不能でも次の一意なターン番号で保存ループを継続します。
+## Verification status
 
-## 保存データ保護
-
-リポジトリ内の旧VOLTプラグインソースと登録キットは整理対象ですが、ユーザーのシミュレーション、CHRONICLE、ATLAS、VOLTバックアップデータは削除対象ではありません。プラグイン削除とユーザー保存データ削除を混同しません。
-
-## 検証方針
-
-- DIVEの両プラグイン定義、VERSION.json、登録Manifest、ZIP版数が一致すること。
-- 11個のコマンドとHOME配下の管理メニューが登録済みスキルに記載されていること。
-- 通常ターン指示にSTATE・VOLT・監査等の追加処理が混入していないこと。
-- CHRONICLE recordの個別VERIFIEDとGAPSの併記、RECOVERY後の次ターン継続を確認すること。
-- VOLTスナップショットの読戻し、世代保持、復元プレビューと確認を確認すること。
-- 実際の保存領域で試していない操作は未検証と報告すること。
-
-元の完全なプラグインZIPを再現したものとは扱わず、確認できた実装とテスト結果だけを記録します。
+- Confirm both plugin manifests, Skill metadata, version files, package ZIP contents and SHA/JSON checks before publishing.
+- Static checks should confirm one package, two Skills, eleven command names, NEXT TURN DIRECTIVE fields, no active BOOT/runtime files or instructions, no VOLT write during ordinary turns, and one ordinary-turn CHRONICLE record.
+- Runtime behavior and actual historical migrations require the ChatGPT environment and user data; those cannot be established from this source checkout alone.
