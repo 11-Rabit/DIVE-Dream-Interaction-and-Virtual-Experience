@@ -1,29 +1,38 @@
 # DIVE — Dream Interaction & Virtual Experience
 
-DIVE 4.0.0 is one user-led world simulation plugin containing two focused Skills: DIVE for simulation orchestration and VOLT for explicit snapshot management. BOOT is retired without a replacement component. DIVE instructions manage start, resume, and pause.
+DIVE 4.0.0は、シミュレーション進行を担当するDIVE Skillと、バックアップ・復元を担当するVOLT Skillを一つにまとめた、ユーザー主導の世界シミュレーション環境です。
 
-## Components
+ChatGPT Plugin Creator上の現行登録版は4.0.2です。リポジトリ内のプラグイン定義、Skill内バージョン表示、登録ZIPは4.0.0のままで、現在の登録版と一致していません。4.0.2で確認した登録内容はCHANGELOG.mdに記録しています。VOLTは同じプラグイン内の独立Skillです。
 
-- CHRONICLE stores one immutable UTF-8 TXT per story turn: exact user/assistant transcript plus a separate NEXT TURN DIRECTIVE.
-- ATLAS holds durable world settings, character information, rules, and sources.
-- STATE (Simulation Timeline & Entity-state) and INDEX (Information Navigation & Data EXplorer) are derived management views; neither is a normal-turn write.
-- VOLT is a separate Skill inside the same plugin for backup, restore, generations, comparison, verification, and related management.
+## 構成要素
 
-Every narrative turn ends with NEXT ACTION, CURRENT CONTEXT, ENTITY STATUS, KNOWLEDGE STATE, EXECUTION RULES, RESTRICTIONS, and CONTINUITY NOTES. This directive is updated each turn and stored in the same CHRONICLE TXT without replacing the original transcript.
+- **CHRONICLE**：物語の各ターンを、原文を含む不変のUTF-8 TXTとして保存します。各記録には次ターンへの引き継ぎ情報も付加します。
+- **ATLAS**：恒久的な世界設定、人物情報、ルール、出典を管理します。
+- **STATE**（Simulation Timeline & Entity-state）：時系列、場面、人物、関係、未解決事項などをまとめる派生情報です。
+- **INDEX**（Information Navigation & Data EXplorer）：人物ごとの知識状態を整理する派生情報です。
+- **VOLT**：同一プラグイン内の独立Skillとして、スナップショット、バックアップ、復元、世代管理、比較、検証を担当します。
 
-Normal turns read ATLAS, use current conversation context, read VOLT only when historical supplementation is needed, save/read back one CHRONICLE record, and update ATLAS only for new durable facts. They do not write STATE, INDEX, audits, journals, or separate continuation files.
+物語ターンの末尾には、NEXT ACTION、CURRENT CONTEXT、ENTITY STATUS、KNOWLEDGE STATE、EXECUTION RULES、RESTRICTIONS、CONTINUITY NOTESを含む「NEXT TURN DIRECTIVE」を作成します。これは毎ターン更新し、原文を置き換えず、同じCHRONICLE記録に付加します。
 
-## Commands
+## 通常ターンのファイル処理
 
-HOME, HELP, SAVE, LOAD, BACKUP, RESTORE, VOLT, ATLAS, CHRONICLE, RECOVERY, REWIND. Japanese aliases map to the same behavior. Library, pause/resume, rename/settings, deletion/trash, tutorial, corrections, and branches are reached through HOME.
+通常ターンではATLASを参照し、直近の出来事は現在の会話を優先します。必要な場合に限りVOLTを読み取り専用で参照します。応答後はCHRONICLEに1件だけ保存して読み戻し確認し、新しい恒久情報がある場合のみATLASを更新します。通常ターンにSTATE、INDEX、監査ログ、journal、別の継続情報ファイルは作成・更新しません。
 
-## Repository layout
+起動・再開・中断はDIVEの指示で扱います。BOOTや代替の起動設定ファイルは使用しません。
 
-- DIVE/: single plugin with DIVE and VOLT Skills, references, manifests, and icon
-- DIVE_ChatGPT_Plugin_Kit/: current registration ZIP and setup guidance
-- DOCUMENTATION/: project status
-- VERSION.json and CHANGELOG.md: version metadata and history
+## コマンド
 
-Simulation data lives outside this repository in user-selected storage. This repository contains no simulation histories. A migration workflow is documented for LAWYER, World Trigger / KUON Astra, and WORLD 001 / Eien Minato. Pokémon is excluded. Migration cannot occur until the source data is actually accessible and a plan is approved.
+HOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDの11個です。日本語別名も同じ機能を実行します。ライブラリ、中断・再開、名前や設定の変更、削除・ゴミ箱、チュートリアル、訂正、分岐管理はHOMEから選択します。
 
-Report saves and restores as successful only after the actual files are read back and verified.
+## リポジトリ構成
+
+- DIVE/：DIVEとVOLTの2 Skill、参照資料、プラグイン定義、アイコン
+- DIVE_ChatGPT_Plugin_Kit/：登録用ZIPと導入資料
+- DOCUMENTATION/：プロジェクト状況と検証情報
+- VERSION.json、CHANGELOG.md：バージョン情報と変更履歴
+
+シミュレーションの保存データは、このリポジトリ外のユーザー指定領域に置きます。このリポジトリには既存シミュレーションの履歴データは含まれていません。
+
+過去履歴の移行手順はLAWYER、World Trigger／KUON Astra、WORLD 001／Eien Minatoを対象として記載しています。Pokémonは対象外です。移行元データが実際に利用できる場合に限り、原文・分岐・ターン番号・欠落を確認し、移行案への承認後に実施します。
+
+保存や復元は、対象ファイルを実際に読み戻して確認できた場合にのみ成功と報告します。
