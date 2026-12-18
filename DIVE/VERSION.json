@@ -1,11 +1,11 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "4.0.0",
+  "managed_version": "4.0.2",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
-  "version_status": "source_updated_pending_plugin_release",
+  "version_status": "synced_with_chatgpt_plugin",
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "internal_functions": [
     "CHRONICLE",
@@ -16,11 +16,12 @@
     "NEXT TURN DIRECTIVE"
   ],
   "notes": [
-    "4.0.0: BOOTを廃止し、起動・再開・中断をDIVEの指示に統合。代替コンポーネントは追加しない。",
+    "4.0.2: ChatGPT Plugin Creatorの登録版に合わせて、Skill表示・バージョン情報・配布パッケージを同期。",
+    "4.0.0: BOOTを廃止し、起動・再開・中断をDIVEの手順に統合。",
     "4.0.0: VOLTを同一プラグイン内の独立Skillとして追加。",
     "4.0.0: 各ターンのNEXT TURN DIRECTIVEを原文記録と同一CHRONICLE TXTに補助情報として付加。",
-    "4.0.0: STATE/INDEXを派生管理ビューとして定義し、通常ターンの追加ファイル処理を禁止。",
-    "3.0.2以前の変更履歴はCHANGELOG.mdを参照。",
-    "既存simulationの履歴は外部データとして保持し、明示的な移行プレビュー・承認なしに変更しない。"
+    "4.0.0: STATE/INDEXを派生管理ビューとして定義し、通常ターンの追加ファイル処理から除外。",
+    "旧版の詳細はCHANGELOG.mdを参照。",
+    "利用者のシミュレーション履歴は外部データとして扱い、移行プレビューと承認なしに変更しない。"
   ]
 }

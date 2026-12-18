@@ -1,12 +1,12 @@
 {
   "kit": "DIVE_ChatGPT_Plugin_Kit",
-  "purpose": "DIVE 4.0.0の唯一のChatGPTプラグインキット。DIVEとVOLTの2 Skillを一つに収録。",
+  "purpose": "DIVE 4.0.2の唯一のChatGPTプラグインキット。DIVEとVOLTの2 Skillを一つに収録。",
   "plugins": [
     {
-      "archive": "プラグイン登録用ZIP/DIVE_4.0.0.zip",
+      "archive": "プラグイン登録用ZIP/DIVE_4.0.2.zip",
       "icon_in_archive": "assets/dive_icon.png",
       "source_version": "2.0.0",
-      "version": "4.0.0",
+      "version": "4.0.2",
       "baseline_version": "1.0.0",
       "full_name": "Dream Interaction & Virtual Experience",
       "name": "DIVE"

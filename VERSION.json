@@ -4,12 +4,12 @@
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "components": {
     "DIVE": {
-      "managed_version": "4.0.0",
+      "managed_version": "4.0.2",
       "baseline_version": "1.0.0",
       "source_version": "2.0.0",
       "version_source": "ChatGPT plugin release"
     }
   },
-  "version_note": "DIVE 4.0.0でBOOTを廃止し、同一プラグインにDIVE/VOLTの2 Skillを収録。各CHRONICLEターンにNEXT TURN DIRECTIVEを付加し、STATE/INDEXは通常ターンのファイル処理から除外。",
+  "version_note": "DIVE 4.0.2：単一プラグインにDIVE/VOLTの2 Skillを収録。CHRONICLE記録にNEXT TURN DIRECTIVEを付加し、通常ターンのファイル処理を軽量化。",
   "history_policy": "過去のリリース履歴は確認できる記録のみを記載する。"
 }

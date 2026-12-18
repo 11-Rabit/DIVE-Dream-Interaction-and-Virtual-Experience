@@ -1,38 +1,32 @@
 # DIVE — Dream Interaction & Virtual Experience
 
-DIVE 4.0.0は、シミュレーション進行を担当するDIVE Skillと、バックアップ・復元を担当するVOLT Skillを一つにまとめた、ユーザー主導の世界シミュレーション環境です。
-
-ChatGPT Plugin Creator上の現行登録版は4.0.2です。リポジトリ内のプラグイン定義、Skill内バージョン表示、登録ZIPは4.0.0のままで、現在の登録版と一致していません。4.0.2で確認した登録内容はCHANGELOG.mdに記録しています。VOLTは同じプラグイン内の独立Skillです。
+DIVE 4.0.2は、会話型シミュレーションの進行と継続性を支援するChatGPTプラグインです。配布パッケージは一つで、シミュレーション進行を扱うDIVE Skillと、明示的なバックアップ・復元を扱うVOLT Skillを収録しています。ChatGPT側のSkill選択はリクエストに応じて行われます。
 
 ## 構成要素
 
-- **CHRONICLE**：物語の各ターンを、原文を含む不変のUTF-8 TXTとして保存します。各記録には次ターンへの引き継ぎ情報も付加します。
-- **ATLAS**：恒久的な世界設定、人物情報、ルール、出典を管理します。
-- **STATE**（Simulation Timeline & Entity-state）：時系列、場面、人物、関係、未解決事項などをまとめる派生情報です。
-- **INDEX**（Information Navigation & Data EXplorer）：人物ごとの知識状態を整理する派生情報です。
-- **VOLT**：同一プラグイン内の独立Skillとして、スナップショット、バックアップ、復元、世代管理、比較、検証を担当します。
-
-物語ターンの末尾には、NEXT ACTION、CURRENT CONTEXT、ENTITY STATUS、KNOWLEDGE STATE、EXECUTION RULES、RESTRICTIONS、CONTINUITY NOTESを含む「NEXT TURN DIRECTIVE」を作成します。これは毎ターン更新し、原文を置き換えず、同じCHRONICLE記録に付加します。
+- **DIVE — Dream Interaction & Virtual Experience**：シミュレーションの開始、進行、再開、中断、各管理メニューを扱う本体。
+- **ATLAS — Archive of Terms, Laws & Source-material**：恒久的な世界設定、人物情報、ルール、出典を管理する正本。
+- **CHRONICLE — Conversational History Recording Of Narrative Interactions Continuity Log Engine**：各ターンの原文記録と引き継ぎ情報を保存する履歴。
+- **STATE — Simulation Timeline & Entity-state**：時系列、場面、人物、関係、未解決事項を示す再生成可能な状態情報。
+- **INDEX — Information Navigation & Data EXplorer**：人物ごとの知識状態を示す再生成可能な索引。
+- **VOLT — Virtual Operational Log & Timeline**：明示的な操作時にスナップショット、バックアップ、復元、世代管理、比較、検証を扱う独立Skill。
+- **NEXT TURN DIRECTIVE**：次の物語ターンへ引き継ぐ7項目（NEXT ACTION、CURRENT CONTEXT、ENTITY STATUS、KNOWLEDGE STATE、EXECUTION RULES、RESTRICTIONS、CONTINUITY NOTES）。各CHRONICLE記録に付随し、原文を置き換えません。
 
 ## 通常ターンのファイル処理
 
-通常ターンではATLASを参照し、直近の出来事は現在の会話を優先します。必要な場合に限りVOLTを読み取り専用で参照します。応答後はCHRONICLEに1件だけ保存して読み戻し確認し、新しい恒久情報がある場合のみATLASを更新します。通常ターンにSTATE、INDEX、監査ログ、journal、別の継続情報ファイルは作成・更新しません。
+開始時はATLASを参照し、直近の出来事は会話の文脈を優先します。過去情報の補完が必要な場合だけVOLTを読み取り専用で参照します。応答後はCHRONICLEに1件を追加して読み戻し確認し、新たな恒久情報がある場合だけATLASを更新します。通常ターンにSTATE、INDEX、監査ログ、別の継続情報ファイルは作成・更新しません。
 
-起動・再開・中断はDIVEの指示で扱います。BOOTや代替の起動設定ファイルは使用しません。
+起動・再開・中断はDIVEの指示で扱います。BOOTは廃止済みで、代替の起動ファイルはありません。
 
 ## コマンド
 
-HOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDの11個です。日本語別名も同じ機能を実行します。ライブラリ、中断・再開、名前や設定の変更、削除・ゴミ箱、チュートリアル、訂正、分岐管理はHOMEから選択します。
+HOME、HELP、SAVE、LOAD、BACKUP、RESTORE、VOLT、ATLAS、CHRONICLE、RECOVERY、REWINDの11個です。日本語別名は同じ機能を実行します。追加の管理機能はHOMEまたは各メニューから選択します。
 
 ## リポジトリ構成
 
-- DIVE/：DIVEとVOLTの2 Skill、参照資料、プラグイン定義、アイコン
-- DIVE_ChatGPT_Plugin_Kit/：登録用ZIPと導入資料
-- DOCUMENTATION/：プロジェクト状況と検証情報
-- VERSION.json、CHANGELOG.md：バージョン情報と変更履歴
+- `DIVE/`：プラグイン定義、2つのSkill、参照資料、アイコン、パッケージ説明。
+- `DIVE_ChatGPT_Plugin_Kit/`：第三者向けの登録ZIP、登録手順、キット情報。
+- `DOCUMENTATION/`：プロジェクトの設計・検証資料。
+- `VERSION.json`、`CHANGELOG.md`：現在の版数と確認済みの変更履歴。
 
-シミュレーションの保存データは、このリポジトリ外のユーザー指定領域に置きます。このリポジトリには既存シミュレーションの履歴データは含まれていません。
-
-過去履歴の移行手順はLAWYER、World Trigger／KUON Astra、WORLD 001／Eien Minatoを対象として記載しています。Pokémonは対象外です。移行元データが実際に利用できる場合に限り、原文・分岐・ターン番号・欠落を確認し、移行案への承認後に実施します。
-
-保存や復元は、対象ファイルを実際に読み戻して確認できた場合にのみ成功と報告します。
+このリポジトリと登録ZIPには、個人のシミュレーション履歴やユーザー固有のシミュレーション名は含まれません。既存データの移行を行う場合は、利用者が用意した記録を対象に内容と欠落を確認し、移行内容を提示してから実施します。
