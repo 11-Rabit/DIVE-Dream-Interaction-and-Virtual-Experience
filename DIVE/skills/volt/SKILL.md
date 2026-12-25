@@ -12,10 +12,10 @@ VOLT is a specialist Skill shipped inside the same DIVE plugin as the DIVE simul
 - Manage explicit snapshots, named slots, immutable generations, comparison, verification, branches, recovery of incomplete VOLT operations, and legacy imports.
 - DIVE SAVE/LOAD concern the CHRONICLE narrative and simulation selection. VOLT BACKUP/RESTORE concern snapshots. Do not conflate them.
 - VOLT is read-only unless the user explicitly requests a write operation. RESTORE always previews and obtains explicit approval before applying changes.
-- Preserve source files, existing generations, CHRONICLE records, ATLAS revisions, and user data. Never overwrite or delete a snapshot or narrative history.
+- Preserve source files, existing generations, and user data. VOLT snapshot generations are immutable. DIVE ATLAS, INDEX, and CHRONICLE are mutable current sources under DIVE rules; a restore may replace selected current files only after a preview and explicit user approval. Never modify a stored VOLT generation.
 - Use only files the active tools can actually access. Do not invent paths, snapshots, IDs, generations, or successful writes.
 - Mark absent or uncertain data MISSING/UNKNOWN. A verified snapshot may retain GAPS; a gap does not by itself invalidate records whose identity and contents were verified.
-- Ordinary story turns do not read or write VOLT files. No per-turn snapshots, indexes, logs, or STATE updates.
+- Ordinary story turns do not read or write VOLT files or create VOLT snapshots. DIVE may update its single INDEX as specified by the DIVE turn loop.
 
 ## VOLT menu and actions
 
@@ -24,7 +24,7 @@ DIVE VOLT opens a menu for status, slots/generations, compare, verify, audit, co
 ### BACKUP / SAVE
 
 1. Resolve simulation ID, branch, destination slot, and latest verified CHRONICLE turn. Ask only for missing choices.
-2. Read the selected ATLAS revisions and CHRONICLE records needed for the restore point. Keep record verification separate from timeline completeness; list GAPS explicitly.
+2. Read the current ATLAS and INDEX files and the CHRONICLE records needed for the restore point. Keep record verification separate from timeline completeness; list GAPS explicitly.
 3. Preview the snapshot contents and omissions. Do not imply missing STATE or INDEX exists.
 4. On the user's explicit BACKUP request, create one new immutable generation. Never replace an existing generation.
 5. Read the snapshot and slot manifest back. Confirm identity, generation, included sources, and integrity before reporting VERIFIED. If a readback fails, report PENDING/ERROR and the exact location.
@@ -34,7 +34,7 @@ DIVE VOLT opens a menu for status, slots/generations, compare, verify, audit, co
 1. Resolve the exact simulation, branch, slot, and generation.
 2. Read and verify the requested snapshot. Preview source identity, date, included data, omissions, GAPS, and differences from the current accessible simulation.
 3. Ask explicit approval for the displayed restore plan. Do not treat a general request to inspect or prepare as approval to apply.
-4. Restore through a staging location only when supported. Read back the staged files and verify the plan before switching. Never overwrite immutable CHRONICLE entries or older snapshots. If a safe switch or rollback is unavailable, stop without applying.
+4. Restore through a staging location only when supported. Read back the staged files and verify the plan before switching. Never modify older VOLT snapshots. The approved restore may replace current ATLAS, INDEX, or CHRONICLE files as listed in the preview. If the selected write operation cannot be verified, stop and report the exact partial result.
 5. Report each applied item, skipped item, and verification result. Never report success for a write that could not be confirmed.
 
 ### LIST, COMPARE, VERIFY, AUDIT
@@ -62,7 +62,7 @@ VOLT data is optional and created only for explicit backup, restore, or VOLT man
 - volt/operations.jsonl: append-only records for explicit operations, keyed for idempotency.
 - Temporary staging data exists only during an incomplete explicit operation and is retained only when needed for safe recovery.
 
-VOLT treats STATE (Simulation Timeline & Entity-state) and INDEX (Information Navigation & Data EXplorer) as derived DIVE projections, not canonical history. A missing projection is MISSING, not grounds to invent or alter the snapshot source.
+VOLT treats ATLAS and INDEX as single-file live DIVE sources and CHRONICLE as turn-level source records. Snapshot generations are immutable captures of those sources at backup time; a missing source stays MISSING and is not fabricated.
 
 ## Command mapping
 

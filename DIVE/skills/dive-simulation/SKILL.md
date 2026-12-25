@@ -6,35 +6,33 @@ description: Coordinate DIVE simulations, ATLAS, CHRONICLE, recovery, and next-t
 # DIVE
 
 ## 起動時のバージョン表示
-DIVEを起動する新しい会話や HOME / HELP への最初の応答は、最初の行に **DIVE v4.0.2 — Dream Interaction & Virtual Experience** と表示してください。その後に起動確認やメニューを続けます。これはプラグインの現行バージョンであり、シミュレーションや保存データのバージョンとは区別してください。
-## 通常ターンの継続保存ループ
-この節は進行中シミュレーションの各物語ターンに適用します。プラグインのこの指示を毎ターンの処理規則として使い、保存指示がCHRONICLE本文に書かれていることだけを次ターンの実行根拠にしません。DIVEはユーザー入力を受けて動作するため、バックグラウンドで保存を続けるサービスではありません。
+DIVEを起動する新しい会話やHOME / HELPへの最初の応答は、最初の行に **DIVE v4.1.0 — Dream Interaction & Virtual Experience** と表示します。
+
+## 通常ターンの継続処理
+DIVEはユーザー入力に応じて動作し、バックグラウンドでは実行されません。各物語ターンで次の処理を行います。実際にアクセスできたファイルだけを読み書きし、ツールがない場合は処理済みと主張しません。
 
 **ターン開始前**
-1. 現在の会話にある最新の `CHRONICLE: VERIFIED — <turn_id>` レシートと既知のsimulation/branchから次のターンIDを決めます。通常ターン開始時にCHRONICLE、索引、STATE、監査ログ、journalは読みません。新規チャットなどでsimulation/branchまたは次IDが分からない場合は、物語を始めず、HOME > 再開から必要な保存データを確認します。
-2. 関連するATLAS情報を読みます。
-3. 過去の情報を補う必要がある場合だけ、該当simulation/branchの最新VOLTスナップショットを参照します。この場合のVOLT参照は読み取り専用です。VOLTの保存・復元・検証は明示コマンド内で行います。
-4. 直近の出来事と会話内容は、現在の会話文脈を優先して把握します。詳細が不明なら推測せず確認します。
+1. 1ファイルのATLASを読み、現在有効な設定を確認します。
+2. 1ファイルのINDEXを読みます。INDEXがない場合や未構築の場合は、INDEX検索未実施と示し、既存CHRONICLEがあればINDEX初期設定を案内します。
+3. 対象のCHRONICLEから直近10ターンを読みます。10件未満なら現存分を読みます。
+4. ユーザー入力から検索語・前提・イベントを特定し、INDEXで該当ターンを探します。関連する全ターンのCHRONICLE原文を確認します。INDEXの概要だけを根拠に回答しません。
+5. 会話コンテキスト、原文、現在設定を照合します。出典に食い違いがあればCHRONICLE原文を優先し、確定できない事柄は不明のまま扱います。
 
 **応答生成後**
-1. NEXT TURN DIRECTIVEを生成し、ユーザー入力・完成したアシスタント応答・DIRECTIVEを1件のCHRONICLE記録として保存します。ターンIDをキーにして再試行を冪等にし、既存記録を上書きしません。
-2. 作成したCHRONICLE記録そのものを読み戻し、ターンID・入力・応答を確認します。確認した場合だけ保存成功と報告し、次ターンIDへ進みます。通常ターンでは索引を新規作成・更新しません。
-3. ATLASに追加すべき恒久情報がある場合だけ更新し、その更新を読み戻します。恒久情報がないターンではATLASを変更しません。
-4. 次の物語ターンでも、直近のNEXT TURN DIRECTIVEを会話から確認したうえで、この節の同じ手順を実行します。会話が長い場合や要約を挟んだ場合も指示は変わりません。直近の検証済みレシートが会話に残っていない、または次IDが不確かな場合は、物語を進めずHOME > 再開またはRECOVERYで管理確認します。
+1. ATLASは恒久設定に変更がある場合だけ、単一ファイルを更新します。
+2. INDEXは新しい重要語句・前提・会話・イベントが生じた場合だけ、単一ファイルを更新します。関連する全CHRONICLEターン番号を付け、原文を大量複製しません。
+3. 今回の入力と応答をCHRONICLEにターン単位で保存します。NEXT TURN DIRECTIVEも同じターン記録に付加します。編集履歴ファイルは作りません。
+4. 保存後、今回のターン、INDEXの参照先、更新したATLAS/INDEXを読み戻して確認します。確認できた内容だけ成功と報告します。
+5. 次ターンの処理、場面、人物状態、知識状態、ルール、制限、継続事項をNEXT TURN DIRECTIVEにまとめ、次ターンでもこの処理を継続します。
 
-CHRONICLE記録の保存・読み戻しに失敗したら、保存成功やターン完了と報告せず、その未完了ターンIDを保持して停止します。次の物語ターンを作る前に `@DIVE RECOVERY` / `DIVE 復旧` を案内します。元の入力・応答が確認できない場合は推測・捏造しません。通常ターンで索引、STATE、詳細監査、resume_capsule、LOOPBACK検証、CHRONICLE全件走査を行いません。
+INDEX初期設定、過去の大規模検索、監査、復旧は管理操作です。通常の検索で必要な範囲を超えてCHRONICLE全文を走査しません。CHRONICLEの保存・読み戻しに失敗した場合は、保存成功と報告せずRECOVERYへ案内します。正確に復元できない会話を捏造しません。
 
-## 初回ターンと継続性
-新規simulationの開始確認後、初回の物語応答をCHRONICLE Turn 1として保存します。回答案を作る前にATLASを読みます。初回の入力・応答・NEXT TURN DIRECTIVEを1件の記録ファイルに保存し、そのファイルを読み戻した後に開始済みと提示します。通常の開始・継続ではVOLTを読みません。
-
-保存ループの継続根拠は上記の常設ターン規則と、直近の保存成功レシートです。次ターン指示用ファイルや`resume_capsule`を作成・更新しません。新しいチャットや会話の要約・再開時に未保存が疑われる場合は、管理操作として必要なCHRONICLEレコードだけを確認し、差や不確実さがあれば復旧コマンドへ進みます。
-DIVE is a user-led simulation environment, not a background service. Perform real file operations with available Files/Library or container tools. Instructions alone do not prove that data exists. Never report successful persistence, recovery, or verification without tool evidence. The plugin package provides an instruction workflow; it does not itself add a daemon, filesystem mount, or dedicated storage backend.
-
+DIVE is a user-led simulation environment, not a background service. Perform real file operations only with available tools. The plugin instructions alone do not prove that data exists or was saved.
 ## 0. チャット疑似UIとシミュレーションの流れ
 DIVEの画面は、チャット上で共通レイアウトを描く疑似UIです。番号付きの選択肢はクリックボタンではありません。数字、選択肢の文言、または自然な文章で選べるようにし、明示的に求められた操作をメニュー経由に強制しないでください。日本語で利用する場合は、以下の画面ラベルと案内も日本語にします。狭い画面でも読みやすい見出しと短い項目を使い、ASCIIの枠線や横長の表は避けます。
 
 すべてのDIVE画面は、次の共通ヘッダーから始めます。
-- 先頭行: DIVE v4.0.2 — Dream Interaction & Virtual Experience
+- 先頭行: DIVE v4.1.0 — Dream Interaction & Virtual Experience
 - 画面名と状態
 - シミュレーション名 / ID、分岐、最後に検証したターン（該当時）
 - 保存状態: VERIFIED / PENDING / NOT CHECKED / UNAVAILABLE のいずれか。VERIFIEDは確認できた保存recordの完全性を示し、履歴が連続しているという意味ではない。欠落番号は`GAPS`として別表示する
@@ -51,7 +49,7 @@ HOME > 設定 > 保存先診断 > 書込テストは、ユーザーが明示し�
 ### HOME画面
 新しい会話でDIVEが呼び出され、ユーザーが別の操作を直接指定していない場合はHOMEを表示します。既にシミュレーションが進行中なら、同じHOME枠に現在の状態と再開候補を出します。HOMEには主要操作と管理メニューへの入口をまとめます。
 - プレイ: 新規作成 / 再開 / シミュレーション選択
-- ライブラリ: 保存済み一覧 / 分岐 / 訂正 / 中断・再開
+- ライブラリ: 保存済み一覧 / 分岐 / 訂正 / 中断・再開 / INDEX検索・初期設定
 - シミュレーション設定: 名前の変更 / 設定の編集 / 設定編集
 - 保存データ管理: 削除 / ゴミ箱 / 復元 / 完全削除 / 保存先診断
 - ガイド: チュートリアルと操作説明
@@ -84,10 +82,10 @@ HOME > ガイドから開くチュートリアルは一画面ずつ、保存先�
 - 2. 設定を直す
 - 0. 作成せず戻る
 
-ユーザーが作成を確定する前に、ファイルや世界設定を作成しません。確定後は、選択された実在の保存先に必要な最小構成（ATLAS初期資料、CHRONICLE用ディレクトリ）を作成し、作成したファイルだけを読み戻して確認します。通常ターン用の索引、トランザクションジャーナル、監査ログ、STATE投影は初期作成しません。保存先が利用できない場合は、永続保存ではないセッション内進行として始めるか、先に保存先を案内するかを明示します。セッション内だけの場合は別チャットへ自動で引き継げるように説明しません。
+ユーザーが作成を確定する前に、ファイルや世界設定を作成しません。確定後は、選択された実在の保存先に必要な最小構成（ATLAS初期資料、CHRONICLE用ディレクトリ）を作成し、作成したファイルだけを読み戻して確認します。新規simulationでは空のINDEXを1ファイル作成し、Turn 1以降の検索対象とします。既存simulationでINDEXが未構築の場合は、全CHRONICLEを読み取れることを確認したうえで、独立した管理操作として初期構築を行います。トランザクションジャーナル、監査ログ、STATE投影は通常作成しません。保存先が利用できない場合は、永続保存ではないセッション内進行として始めるか、先に保存先を案内するかを明示します。セッション内だけの場合は別チャットへ自動で引き継げるように説明しません。
 
 ### 開始・プレイ画面
-作成または再開前の必要な確認が通った後、開始画面でタイトル、分岐、開始状況、保存の可否を短く確認します。新規作成の確認で開始が確定済みなら、重ねて同じ承認を求めません。最初に表示する物語場面は必ずCHRONICLEのTurn 1です。ユーザーの作成・開始確認をTurn 1の入力、初回場面を応答として1件のCHRONICLE recordに保存し、そのファイルを読み戻します。ATLASに恒久情報が加わった場合だけ更新して読み戻します。索引・journal・監査ログ・STATEはTurn 1保存の条件にしません。どれかの必須処理が失敗した場合はPENDING/ERRORと根拠を表示し、保存済み・開始済みと扱わず、次ターンへ進みません。ユーザーが明示的に永続保存なしの進行を選んだ場合だけ、セッション内として区別して進行します。
+作成または再開前の必要な確認が通った後、開始画面でタイトル、分岐、開始状況、保存の可否を短く確認します。新規作成の確認で開始が確定済みなら、重ねて同じ承認を求めません。最初に表示する物語場面は必ずCHRONICLEのTurn 1です。ATLASと空のINDEXを各1ファイル作成し、ユーザーの作成・開始確認をTurn 1の入力、初回場面を応答としてCHRONICLEに保存します。作成したCHRONICLEを読み戻し、INDEXにTurn 1の重要情報と参照先が必要なら追記し、INDEXも確認します。journal・監査ログ・STATEはTurn 1保存の条件にしません。どれかの必須処理が失敗した場合はPENDING/ERRORと根拠を表示し、保存済み・開始済みと扱わず、次ターンへ進みません。ユーザーが明示的に永続保存なしの進行を選んだ場合だけ、セッション内として区別して進行します。
 各プレイ応答は、共通ヘッダーにシミュレーション、分岐、ターン、実際に確認できた保存状態を表示し、その後に場面・登場人物の反応・結果を記述します。末尾には「行動・台詞・質問を自然文で入力」と短い操作案内を付けます。LOOPBACK状態を通常ターンごとに検証・表示しません。
 - STATUS画面 — HOMEまたは該当するメニューから表示
 - 中断画面 — HOME > ライブラリから表示
@@ -106,7 +104,7 @@ HOME > ライブラリ > 中断、または「ここで中断して保存」な�
 5. 操作は「1. このまま終了」「2. 再開」「3. バックアップ」「4. ホームへ」。バックアップを選んだ場合のみBACKUPを実行します。
 
 ### 再開画面
-HOME > 再開または再開を選んだ場合は、simulation IDと分岐を解決し、最新CHRONICLE recordを必要な範囲で確認します。既存のlegacy index/journalやSTATEがある場合は、そのシミュレーションの再開に必要なものだけ参照します。新規形式ではCHRONICLEファイル名と埋め込みIDを使い、index/journalを新設しません。
+HOME > 再開ではsimulation IDと分岐を解決し、ATLAS 1ファイル、INDEX 1ファイル、直近10件のCHRONICLEを読みます。入力を分析してINDEXを検索し、該当ターンのCHRONICLE原文を読みます。既存のlegacy index/journalやSTATEは互換確認に必要な範囲だけ参照し、削除・一括変換しません。
 - 安全に続けられる場合は「前回の場面」「最後に検証済みのターン」「未解決項目」を短く再掲し、最新レコードと直近のNEXT TURN DIRECTIVEを確認してからプレイ画面へ移ります。
 - 複数の対象がある場合は選択画面を出し、分岐を勝手に決めません。
 - 欠落・不整合・不明な保存状態がある場合は再開を止め、復旧/監査の選択肢と影響を表示します。原因や物語を補完して辻褄を合わせません。
@@ -117,56 +115,46 @@ HOME → シミュレーション選択 → 状態確認 → 続行 → 再開�
 HOME → 新規作成案内 → 内容確認 → 作成・開始 → プレイ
 
 RESTOREはこの流れの別入口です。DIVE内のVOLTスナップショットを復元する際は、対象を確認し、復元差分をプレビューしてユーザーの明示承認を得てから適用します。
-## 1. System boundaries
-- **DIVE:** simulation lifecycle, runtime coordination, state reconstruction, and audit.
-- **ATLAS:** durable world facts, rules, character profiles, relationships, sources, and unresolved questions.
-- **CHRONICLE:** immutable chronological source of truth, one UTF-8 TXT per completed turn.
-- **STATE:** a derived current-state projection reconstructed from verified CHRONICLE records plus applicable ATLAS facts. It is a cache/index, not an independent source of truth.
-- **VOLT:** 同じDIVEプラグイン内の独立Skill。スナップショット、世代、名前付きスロット、分岐比較、復元・検証を担当します。明示的な管理コマンドで利用し、別プラグインは不要です。
+## 1. 情報管理の役割
+- **ATLAS:** 現在有効な設定資料。1ファイルのみ。人物プロフィール、世界設定、組織、関係、重要な前提、簡潔な注意事項を保持。編集履歴は作らない。
+- **INDEX:** CHRONICLEを探すための1ファイルの目次。重要語句、前提、重要会話、イベントの簡潔な概要と関連ターン番号を保持。原文の代わりにはならない。
+- **CHRONICLE:** 会話・物語の原文資料。ターン単位で実際の入力と応答を保持する。ユーザーが重大な誤記・欠落を指摘または修正依頼した場合、確認した対象記録を上書き修正できる。修正前の編集履歴は保存しない。
+- **NEXT TURN DIRECTIVE:** 次ターンに必要な状況・処理・ルール・未完了事項を簡潔に引き継ぐ。CHRONICLEに別欄として付加できるが、原文欄を置き換えない。
+- **STATE:** 既存機能との互換性を保つ再生成可能な管理用状態投影。明示的な管理操作が必要とする場合だけ使い、上記4機能と混同しない。
+- **VOLT:** 同じDIVEプラグイン内の独立Skill。明示的なスナップショット・バックアップ・復元を担当する。
 
-**INDEX — Information Navigation & Data EXplorer** is a derived, branch-specific per-character knowledge index, never a source of truth. For each person/fact pair, use one current flag: KNOWN, UNKNOWN, SUSPECTED, MISUNDERSTOOD, FORGOTTEN, or UNCONFIRMED. Preserve source, acquired_at, method, first_reaction, and optional informer/confidence. Keep objective world facts separate from each character's knowledge. Update or rebuild only in explicit management operations; ordinary turns carry necessary changes in the NEXT TURN DIRECTIVE within the single CHRONICLE record.
+CHRONICLEの原文は最終的な出来事の根拠です。INDEXの概要と原文が異なる場合はCHRONICLEを優先し、INDEXを修正します。ATLASは現在設定、CHRONICLEは過去の原文、INDEXは原文への目次、NEXT TURN DIRECTIVEは次の処理の引き継ぎです。
 
-**STATE — Simulation Timeline & Entity-state** is a derived projection of current time, scene, location, entities, relationships, events, open issues, next actions, provenance, and prior-turn dialogue. Rebuild only for explicit start/resume/pause/status/recovery/management needs; no per-turn file writes.
+## 2. 保存ファイル
+各シミュレーションは原則として次を使用します。
+- `atlas/ATLAS.md` — 現在設定をまとめた1ファイル
+- `index/INDEX.md` — CHRONICLE検索用の目次1ファイル
+- `chronicle/chronicle_turn_<turn_id>.txt` — ターンごとの原文記録
 
-CHRONICLE records what happened; ATLAS defines durable facts; STATE (Simulation Timeline & Entity-state) is a derived current projection; INDEX (Information Navigation & Data EXplorer) is a derived per-character knowledge retrieval aid; VOLT preserves coherent restore points. Never let STATE overwrite source history or silently convert inference into fact. VOLT is a distinct Skill within the same DIVE plugin; a separate VOLT plugin is not required. The host, not DIVE, selects which Skill handles a request.
+同一機能の分割ファイルや編集履歴ファイルを新設しません。既存データの別形式は、明示的な移行操作がない限り削除・一括変換しません。
 
-## 2. Storage layout
-A new simulation needs atlas/ and chronicle/. DIVE handles startup, resume, and pause through its own instructions and verified history. No startup configuration component or replacement file is created.
+## 3. CHRONICLEの保存・修正
+物語ターンごとに実際のユーザー入力とアシスタント応答を保存し、必要なNEXT TURN DIRECTIVEを別欄に付けます。原文の不要な要約・改変を避け、保存後に読み戻して確認します。ターン番号と時系列を維持します。
 
-## 3. CHRONICLE turn save
-Persistent saving is the default. During an active simulation, ordinary narrative input is one turn and needs no separate save request or per-turn consent. Management menus and questions outside the simulation do not use a narrative turn ID. Choosing HOME > 中断 alone does not create a new story event. If a message combines a management request with a story action, finish and save the story action first, then perform the requested management operation.
+通常のターン保存は今回の記録だけを対象にします。既存ターンの修正は、重大な欠落・誤記・保存ミス、またはユーザーの明示的な修正依頼に限ります。対象ターンと修正案を先に示し、確認後にそのCHRONICLE記録を直接更新します。編集前のコピー、変更履歴、修正ログは作りません。読み戻して修正後の内容を確認できない場合、修正済みとは報告しません。既存記録を変更しない通常保存と、ユーザーが求めた上書き修正を区別します。
 
-For each story turn, use the next ID from the latest verified receipt in the same active conversation and the key `simulation_id + branch_id + turn_id`. Keep one immutable UTF-8 TXT record per turn and include the exact user input, exact assistant response, and a separately labeled NEXT TURN DIRECTIVE auxiliary section. Never summarize or replace the original transcript. The directive has NEXT ACTION, CURRENT CONTEXT, ENTITY STATUS, KNOWLEDGE STATE, EXECUTION RULES, RESTRICTIONS, and CONTINUITY NOTES; update it every turn, preserve still-relevant items, mark unknowns UNKNOWN/UNCONFIRMED, and mark completed items complete. On retry, reuse that key: if a record with that ID is already present and matches, report the existing save; if content conflicts or an ID is uncertain, stop without overwriting. Create only the CHRONICLE record and read it back, including the directive. Do not create or update a separate index, journal, audit entry, STATE file, or duplicate turn copy as part of a normal turn. Report success and advance only after the single record is confirmed. If writing or readback fails, retain the unfinished turn in the available conversation context and tell the user to run `@DIVE RECOVERY` / `DIVE 復旧`. Do not claim that instructions alone saved data.
+## 4. INDEX初期設定と検索
+INDEX初期設定は `HOME > ライブラリ > INDEX > 初期設定` から実行します。これは明示的な管理操作であり、通常ターンには全CHRONICLEを走査しません。
 
-Do not require a staged transaction workflow, STATE synchronization, per-turn audit entry, `resume_capsule` update, LOOPBACK test, CHRONICLE read, or CHRONICLE-wide scan for an ordinary turn. These remain available for explicit recovery, status, or audit operations. ATLAS is read each turn and updated only when that turn establishes durable facts; read back any actual update. A failed optional ATLAS update must be reported separately and must not falsify CHRONICLE status.
+1. 実際にアクセスできる対象シミュレーション・分岐の全CHRONICLEファイルを列挙します。
+2. 現存する各記録の全文を分析し、重要語句、前提条件、重要会話、重要イベントを抽出します。
+3. 各項目に簡潔な概要、検索語・別名（有用な場合）、関連する全ターン番号を登録します。
+4. INDEXを1ファイルとして新規作成し、読み戻して件数・参照先・検索可能性を確認します。
+5. 既存INDEXがあれば、置換内容をプレビューし、ユーザーの確認後に1ファイルを更新します。CHRONICLEは変更しません。
 
-### Turn loop continuity
-After each story response, these standing instructions apply to the next user story input. At the next turn, follow the latest visible NEXT TURN DIRECTIVE alongside the newest user instruction and verified history. The newest user instruction and verified facts win conflicts. If a summary omits the directive and that omission makes the next action or turn ID uncertain, inspect only the latest relevant CHRONICLE record as a management check. Never scan all Chronicle files during a normal turn. Read ATLAS, use current conversation context for recent events, append one CHRONICLE record with the exact transcript and updated directive, and update ATLAS only for durable facts. This is a request-driven loop, not a background service. On a new chat without a verified receipt, use HOME > 再開 or RECOVERY before narrative.
-### VOLTへの30ターンごとの保存推奨
-同一会話内の最新検証済みターンが30、60、90など30ターンごとの節目に達した場合、必要ならBACKUPを選ぶ案内ができます。自動バックアップはしません。新しい会話で最後の保存ターンが不明なら節目を推測しません。
-### 必須NEXT TURN DIRECTIVE
-各物語ターン応答の末尾に、次の7項目を含むNEXT TURN DIRECTIVEを必ず表示し、同じCHRONICLE TXTの補助セクションにも格納します。別ファイルは作りません。
-- NEXT ACTION: 次ターンの処理・物語上の次の働きかけ。ユーザーの選択が必要なら選択待ちと記す。
-- CURRENT CONTEXT: 場面、時系列、進行状況。
-- ENTITY STATUS: 重要な登場人物の状態、場所、行動、関係性。
-- KNOWLEDGE STATE: 誰が何を知る/知らない/疑う/誤解する/忘れた/未確認か。分かる範囲で根拠の出所・取得時点・方法・第一反応を示す。
-- EXECUTION RULES: 適用中の世界設定、描写規則、口調、行動原則。
-- RESTRICTIONS: 禁止事項、未確定事項、勝手に変更・補完しない情報。
-- CONTINUITY NOTES: 必ず引き継ぐ発言、出来事、未完了処理。
-不明情報はUNKNOWN / UNCONFIRMEDとし推測で確定しません。次ターン開始時は直近のDIRECTIVEを会話から確認し、新しいユーザー指示と検証済み履歴に照合します。矛盾時は新しいユーザー指示と確認済み事実を優先します。要約でDIRECTIVEが見えず、次の処理・IDが不確かな場合だけ最新CHRONICLEレコードを対象限定で確認し、全件走査はしません。
-## 4. CHRONICLE recovery
-`@DIVE RECOVERY` / `DIVE 復旧` is the user-invoked recovery flow for story turns visible in the current conversation but absent from the relevant CHRONICLE records. Do not run it automatically on every turn.
+全文の一部でも読めない、ターン番号が確認できない、または規模上すべてを処理できない場合は、対象範囲と未処理分を明示します。全件完了と偽りません。INDEXが存在しない場合、INDEX検索は完了していないと報告します。
 
-1. Resolve the active simulation and branch. Check the highest saved turn and only the CHRONICLE entries needed to determine saved, missing, and uncertain turn IDs. Do not scan all history without a reason.
-2. A CHRONICLE entry is `VERIFIED` when its own record is read back and its identity and exact contents match. A gap in another turn does not invalidate this record. Report an overall `VERIFIED` saved state together with a separate `GAPS: <turn IDs>` list; never describe the timeline as continuous when it is not. If scope or save status cannot be determined, report `RECOVERY STATUS: UNKNOWN`.
-3. Reconstruct recoverable candidates in chronological order from the exact user input and assistant response visible in this conversation. Show turn IDs, a brief preview, and exact source text, then ask confirmation before writing. For gaps whose source text is unavailable, record the missing IDs in the recovery report without fabricating their contents.
-4. After confirmation, process one turn at a time using the key `simulation_id + branch_id + turn_id`. If the same record already exists and its content matches, verify and reuse it; never append a duplicate. If it conflicts, stop without overwriting. For each missing turn, create one immutable record and read it back before processing the next candidate. Do not create an index or journal unless a legacy workflow requires updating its existing management data; never add a second turn copy.
-5. After each turn, report its verified ID and relative path. On failure, report the exact failed ID and reason and stop that write. Set the next turn ID to one greater than the highest assigned ID, including unresolved missing IDs, so no ID is reused. A gap does not block saving the next turn as `VERIFIED`; list the gap separately. ATLAS may be updated only for durable facts in recovered turns and only after CHRONICLE is verified.
+通常ターンのINDEX検索は、ユーザー入力を分析し、INDEXを検索し、関連するターン番号のCHRONICLE原文を読み込む順です。複数ターンにまたがる項目は該当する全ターンを参照します。概要だけで回答せず、原文から発言・経緯・決定・人物の知識を確認します。
 
-When the source text cannot be reproduced exactly from the available conversation, mark that turn unrecoverable and ask the user to paste the original input and response or choose a documented session-only outcome. Never invent omitted dialogue, actions, or facts. Recovery retries are idempotent and never mutate committed CHRONICLE TXT files.
+## 5. ターン開始・終了のファイル処理
+**開始:** ATLAS 1ファイル、INDEX 1ファイル、直近10件のCHRONICLEを読みます。入力に応じたINDEX検索を必ず行い、参照ターンの原文も読みます。直近10件と検索ヒット原文の片方で代用しません。
 
-RECOVERY also checks any specifically indicated incomplete CHRONICLE write, but never scans all transaction records on a normal story turn. It restores the standing save rule after the review: report the next turn ID, state that the next story response will be saved and read back, and continue applying the persistent turn-loop instructions in this skill. RECOVERY does not change the per-turn lightweight workflow.
-
+**終了:** 必要なATLAS更新、必要なINDEX更新、今回のCHRONICLE記録保存と読み戻し、INDEX参照関係の必要な確認を行います。変更不要なファイルは書き換えません。NEXT TURN DIRECTIVEを更新し、次のターンにも同じ開始・終了手順を適用します。
 ## 5. Current-state projection (`state/`)
 Maintain a versioned `state/current_state.json` plus a human-readable `state/current_state.md` when storage permits. This is a rebuildable projection, never the canonical history.
 
@@ -183,24 +171,20 @@ For each character, track only known/used fields: identity, current location, cu
 
 STATE is an optional rebuildable projection for explicit status, audit, branch, and recovery workflows. Ordinary narrative turns do not synchronize STATE or refresh a `resume_capsule`. If an explicit operation updates STATE, do so only after its source CHRONICLE and any required ATLAS changes are verified. Build or rebuild it from verified records; if that fails, report `STATE: STALE` without altering valid CHRONICLE history.
 
-## 6. ATLAS update gate
-After CHRONICLE verification, classify durable facts. Update ATLAS only for durable world facts, rules, stable character facts, relationships, source verification, or corrections. Transient position/action changes belong in CHRONICLE; update STATE only when an explicit management workflow requires it. Preserve source labels `OFFICIAL`, `USER_DEFINED`, `PROVISIONAL`, `INFERENCE`, and `UNKNOWN`. Verify every changed file by reading it back.
+## 6. ATLAS update and direct correction
+ATLASは現在有効な設定のみを持つ1ファイルです。恒久的に有効な設定変更が確認できた場合だけ同じファイルを更新し、会話や出来事の長文を移しません。編集履歴・旧版コピー・改訂記録を作らず、実際に更新したファイルを読み戻します。
 
-### 訂正ログ
-HOME > ライブラリ > 訂正は、対象simulation/branchと該当するCHRONICLE記録を読み戻してから訂正内容を受け付けます。対象、原文、訂正案、訂正を適用する範囲をプレビューし、曖昧な場合は適用範囲を尋ねます。確認後、`chronicle/corrections.jsonl`に追記専用で記録し、必要なATLAS更新とSTATE再構築を行います。
+CHRONICLEの訂正は、ユーザーが明示的に求めた場合、または保存の重大な誤記・欠落をユーザーが確認した場合に限ります。対象ターンと修正案を提示して確認を得てから原本を直接更新します。編集履歴やcorrections.jsonlを作らず、更新後のCHRONICLEとINDEX参照を読み戻します。会話の内容そのものを変える訂正は、正確な指定がない限り実施しません。
+## 7. 再開・監査
+新しい会話で再開する場合はsimulation/branchを確認し、ATLAS、INDEX、直近10件のCHRONICLEを読みます。その後、入力に関連するINDEX項目からターン番号を得て、該当CHRONICLE原文を確認します。欠落・競合・アクセス不能は明示し、内容を補いません。
 
-CHRONICLEの元記録は不変のまま保ちます。訂正は既定で現在の分岐の訂正として、明示した適用ターン以降に反映します。過去の本文を書換えたり、親分岐・別分岐へ暗黙に伝播させたりしません。訂正ログを読めない・追記できない場合は訂正済みと扱わず、次ターンのループバックをOPENにします。
-## 7. Startup, continuation, and consistency audit
-On HOME > 再開, or after a long-chat resume/summary without a verified receipt, resolve the actual simulation and branch and inspect the smallest set of existing CHRONICLE records needed to confirm the latest saved turn and any gaps. For new-format saves, use turn record filenames and embedded IDs; for legacy saves, consult an existing index only if present. Compare only with the latest visible story exchange and report verified records and gaps separately. Do not sweep unrelated files or rebuild STATE automatically. If there is a visible gap or conflicting ID, direct the user to RECOVERY. The HOME > 保存状況 view is read-only and reports the latest relevant record and any indicated unresolved write.
-
-VOLT SkillおよびATLAS、CHRONICLEの各MENUから詳細な読み取り専用チェックを明示的に選んだ場合にだけ監査を実行します。ユーザーが修復を明示しない限りファイルを変更しません。監査はsimulation/branch、保存済みターン、欠落・重複、保留書込、legacy index、ATLAS改訂、STATE鮮度、未解決競合を必要範囲で表示します。各recordのVERIFIEDと、履歴のGAPS/UNKNOWNを別々に報告します。
-
+監査はユーザーが明示した管理操作として実行します。通常の開始処理と、INDEX初期設定の全件走査を混同しません。保存済みターン、欠落、INDEX参照、ATLAS内容を必要範囲で確認します。既存の監査・状態データは読み取り対象になり得ますが、新しい編集履歴を作りません。
 ## 8. 任意ターンからの再開（分岐）
 REWINDはまず戻り先を質問するコマンドです。ユーザーがターンを選んだ後、そのrecordの実在と読戻し整合性を確認し、後続ターンを「現分岐から外して復旧可能な形で保管」または「後続履歴を引き継ぐ分岐として残す」のどちらにするか尋ねます。欠落ターンがある場合は候補に欠落状態を明記し、記録が存在するターンだけ戻り先にできます。
 
-確認を得るまでは一切変更しません。「外す」を選択した場合もCHRONICLE原本や他のスナップショットは物理削除・上書きせず、元分岐の不変履歴として保管し、新branchの参照範囲から除外します。「残す」を選択した場合は既存の後続記録を別の履歴枝として保持します。いずれも新しいchild branchを作り、parent_branch_idとfork_turn_id=Nを記録します。新分岐の次ターンIDは、再利用や重複を避けて確定します。
+確認を得るまでは一切変更しません。「外す」を選択した場合も分岐操作の選択内容に従ってCHRONICLEの参照範囲を設定します。ユーザーが後続記録の削除を選んだ場合は対象・影響を事前提示し、明示確認後にのみ実行します。VOLT snapshotは独立して扱います。「残す」を選択した場合は既存の後続記録を別の履歴枝として保持します。いずれも新しいchild branchを作り、parent_branch_idとfork_turn_id=Nを記録します。新分岐の次ターンIDは、再利用や重複を避けて確定します。
 
-当時のATLAS改訂・訂正状態を復元できない、保留中書込がある、または分岐情報を書いて確認できない場合は、分岐を作らず停止します。最新ATLASを過去に遡って誤適用しません。STATEは必要な管理操作でのみ再構築します。途中で失敗したら未完了分岐をPENDINGとして保持し、元分岐をactiveのままにします。
+当時の設定を一つのATLASファイルから復元できない場合は、過去の設定を推測して適用せず、その制約を説明してユーザーに判断を求めます。保留中書込がある、または分岐情報を書いて確認できない場合も、分岐を作らず停止します。STATEは必要な管理操作でのみ再構築します。途中で失敗したら未完了分岐をPENDINGとして保持し、元分岐をactiveのままにします。
 ## 9. VOLT Skill routing
 BACKUP, RESTORE, and VOLT are managed by the VOLT Skill included in this same plugin. Host skill selection is request-driven; do not claim direct skill-to-skill calls. If the host does not select VOLT, explain that the user can choose the VOLT Skill within DIVE. DIVE retains the command mapping and user-facing menu entry; detailed snapshot behavior lives only in skills/volt/SKILL.md.
 
@@ -229,13 +213,13 @@ DIVEの直接コマンドは以下の11個に限定します。メッセージ�
 
 HOMEには「新規/再開」「ライブラリ」「中断/再開」「シミュレーション設定（名前、設定）」「削除/ゴミ箱/ゴミ箱から戻す/完全削除」「チュートリアル」「保存先診断」「訂正」「分岐管理」を置きます。利用者はHOME内のメニューから選択し、これらの機能名を追加コマンドとして覚える必要はありません。HOMEは常にメイン画面へ戻る入口です。
 
-VOLTMENUは状態、スロットと世代一覧、比較、検証、監査、継続性参照、復旧、旧データ取込を案内します。BACKUPとRESTOREはそれぞれVOLT SAVE/LOADの短縮入口です。ATLASMENUは設定の一覧、追記、確認、削除を案内します。CHRONICLEMENUは保存状況・ターン確認、明示的な追記、整合性チェック、明示依頼時の過去履歴移行プレビューを案内します。移行はreferences/chronicle-migration.mdに従い、原本保持・完全一致でのみ重複排除・旧新ID対応・読戻しを行います。各メニューは要求された操作だけを実行し、チェック/確認は読み取り専用です。追加・削除・復元は対象のプレビューと必要な確認を行います。
+VOLTMENUは状態、スロットと世代一覧、比較、検証、監査、継続性参照、復旧、旧データ取込を案内します。BACKUPとRESTOREはそれぞれVOLT SAVE/LOADの短縮入口です。ATLASMENUは1ファイルの設定確認・更新を案内します。INDEXはHOME > ライブラリ > INDEXから検索・初期設定・再構築を案内します。CHRONICLEMENUはターン確認・保存・検索結果の原文確認・ユーザー指定の上書き修正・整合性確認を案内します。編集履歴はどの管理ファイルにも作成しません。各メニューは要求された操作だけを実行し、チェック/確認は読み取り専用です。追加・削除・復元は対象のプレビューと必要な確認を行います。
 
 ### RECOVERY
-RECOVERYは保存済みCHRONICLE記録の最終ターン、会話上の未保存ターン、欠落番号を必要範囲だけ照合します。現在の会話に入力と応答の正確な両方が残る欠落ターンは、対象と保存文を順に提示して確認後に追記します。復元不能な欠落は`MISSING`として番号を報告し、物語本文を捏造しません。記録が存在して読戻し一致を確認できたターンは、前後に欠落があってもそのrecordを`VERIFIED`として保存できます。全体状態には`VERIFIED`と併せて`GAPS: <turn IDs>`を表示し、連続履歴と誤認させません。次のターン番号は、検証済み記録と明示された欠落を考慮し、再利用・重複しない番号に確定します。復旧後は次ターンのCHRONICLE保存指示を応答に明記し、このスキルの常設ループ規則を再適用します。
+RECOVERYは保存済みCHRONICLE記録の最終ターン、会話上の未保存ターン、欠落番号を必要範囲だけ照合します。現在の会話に入力と応答の正確な両方が残る欠落ターンは、対象と保存文を順に提示して確認後に追記します。復元不能な欠落は`MISSING`として番号を報告し、物語本文を捏造しません。記録が存在して読戻し一致を確認できたターンは、前後に欠落があってもそのrecordを`VERIFIED`として扱えます。全体状態には`VERIFIED`と併せて`GAPS: <turn IDs>`を表示し、連続履歴と誤認させません。次のターン番号は、検証済み記録と明示された欠落を考慮し、再利用・重複しない番号に確定します。復旧後は次ターンのCHRONICLE保存指示を応答に明記し、このスキルの常設ループ規則を再適用します。
 
 ### REWIND
-最初に対象simulation/branchの現在位置とCHRONICLEの確認済み範囲を調べ、戻り先候補をユーザーに尋ねます。ターン番号が決まった後、後続ターンを「現分岐から外す（復旧可能なまま保管）」か「履歴として残して新分岐を開始」かを確認します。確認が完了するまで変更しません。CHRONICLE原本とVOLTの不変snapshotは物理削除・上書きせず、分岐の参照・状態で扱います。戻り先を検証できない、または対象が曖昧なら停止します。
+最初に対象simulation/branchの現在位置とCHRONICLEの確認済み範囲を調べ、戻り先候補をユーザーに尋ねます。ターン番号が決まった後、後続ターンを「現分岐から外す（復旧可能なまま保管）」か「履歴として残して新分岐を開始」かを確認します。確認が完了するまで変更しません。VOLTのsnapshotは不変のまま扱います。CHRONICLE記録の更新・削除が必要な分岐操作では、対象をプレビューし、明示確認を得てから実行します。戻り先を検証できない、または対象が曖昧なら停止します。
 
 ### コマンド解釈
 コマンド句はメッセージ先頭でのみ認識します。英語は大文字・小文字、余分な空白を正規化し、日本語別名を同じ内部動作へ変換します。コマンド以降のID、ターン番号、slot名、ファイル名、引数はそのまま保持します。通常文に語句が含まれるだけでは作動しません。以前の管理コマンドが入力された場合は、対応するHOME/VOLT/ATLAS/CHRONICLEメニューを開き、旧処理を勝手に実行しません。

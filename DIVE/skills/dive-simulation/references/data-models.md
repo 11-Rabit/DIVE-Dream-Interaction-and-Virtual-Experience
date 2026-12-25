@@ -1,67 +1,53 @@
-# DIVE Data Models
+# DIVE Data Models — 4.1.0
 
-## Simulation layout
+## Canonical files
 
-New simulation data uses SIMULATIONS/<simulation_id>_<slug>/atlas/ and chronicle/ as normal-turn storage. DIVE manages start/resume/pause through its own instructions and verified history; BOOT and replacement startup files are retired. state/ is optional management/legacy data and is not written during normal turns. Branch manifests are created only when an explicit branch operation needs them. Recoverable soft-deleted simulations use a sibling .dive-trash/ directory.
-VOLT is a DIVE-managed optional module at `volt/`, created only by explicit backup/restore menu operations. Existing user snapshots are not deleted by removing the old standalone plugin. An exported legacy snapshot can be imported into this directory only after preview and explicit confirmation.
+A simulation uses one canonical file for each of the first two management components, and one source record per story turn:
 
-## Integrated VOLT snapshots
+- `atlas/ATLAS.md`: the single current settings reference. Keep concise profiles, setting, organizations, relationships, premises, and operating rules. Update this file in place. No revision history or old-copy file.
+- `index/INDEX.md`: the single table of contents for CHRONICLE. Store topic/keywords, a short neutral summary, useful aliases, and every relevant turn ID. Do not copy long source passages. Update in place; no revision history.
+- `chronicle/chronicle_turn_<turn_id>.txt`: the actual turn transcript with exact user input and assistant response, plus a separate NEXT TURN DIRECTIVE section. Do not replace source text with the directive or an index summary.
 
-`volt/manifest.json` indexes named slots and immutable generations for the simulation. Each slot records slot_id, display_name, simulation_id, branch_id, ordered save_ids, latest_save_id, latest_generation, updated_at, and integrity_status. Snapshot files use `volt/snapshots/<save_id>.json` and include save_id, slot_id, generation, simulation_id, branch_id, parent_save_id, created_at, last contiguous verified CHRONICLE turn, ATLAS revisions, only source revisions actually checked, a complete restorable source payload (or a verified full-base/delta dependency set), validation summary, omissions, and a concise verified summary. Never fabricate missing STATE or INDEX revisions. Snapshot payloads are intentionally stored only for explicit VOLT saves, never per ordinary turn.
+No edit-history, revision-history, or pre-edit backup files are created for ATLAS, INDEX, CHRONICLE, or settings. This does not prohibit ordinary CHRONICLE turn history: each turn remains a source record. Existing legacy files remain untouched unless the user explicitly requests a reviewed migration.
 
-`volt/operations.jsonl` is append-only management data and is written only for explicit VOLT operations. Operation IDs make recovery idempotent. Any staging data exists only while an operation is incomplete and is retained only when needed for explicit recovery. No VOLT manifest, snapshot, or operation record is read or written during ordinary narrative turns. RESTORE requires a preview and explicit approval, and never overwrites immutable CHRONICLE records. Legacy snapshot import previews provenance and conflicts, copies rather than moves source data, and never deletes the original.
+## INDEX contents and search
 
-### Legacy snapshot import
-The former standalone VOLT 1.3.x package used a per-simulation manifest with `slots[]`, `saves[]`, optional `branches[]`, and immutable snapshot files. Import accepts only files the user provides or the active storage tools can actually read. Validate simulation/branch IDs, slot and generation references, snapshot identity, full restorable payload or complete base/delta chain, and source provenance. Preserve old save IDs and timestamps as provenance; allocate new internal save IDs only when conversion requires them. Missing STATE/INDEX is retained as `MISSING`/`UNKNOWN`; it is not fabricated. Preview every candidate, duplicate, gap, and conversion before asking confirmation. Copy the verified result to DIVE `volt/`; do not move or delete the source.
+Each INDEX item should contain `item`, `keywords`, `summary`, and `turn_ids`. Add aliases where useful. If a topic spans multiple turns, list all known relevant IDs. INDEX is a navigation aid, never evidence for a narrative claim.
+
+For each ordinary story turn, read the one ATLAS file, the one INDEX file, and the latest ten available CHRONICLE records. Analyze the incoming request, search INDEX, then read the full CHRONICLE source for each relevant turn ID. Use both the latest ten turns and relevant search results. If INDEX and source text disagree, the source text wins; then correct the INDEX entry when appropriate. If a referenced source cannot be read, disclose that limitation and do not present its summary as verified fact.
+
+## INDEX initial setup
+
+The dedicated management action `HOME > Library > INDEX > Initial setup` reads every accessible CHRONICLE source record for the selected simulation/branch and builds one `index/INDEX.md`. It extracts important terms, premises, conversations, and events, writes a concise summary and all corresponding turn IDs, and reads back the finished index.
+
+Do not build from only recent turns. Do not change CHRONICLE. If a source file is inaccessible, unreadable, lacks a reliable turn ID, or the full set cannot be processed, report the exact coverage and leave the setup incomplete or mark partial coverage. Never claim complete initialization without examining all existing records. Rebuilding an existing INDEX previews the replacement and requires user confirmation; it updates the same file without creating an edit history.
 
 ## CHRONICLE turn records
 
-For a new-format simulation, write one immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`. Each file contains simulation ID, branch ID, numeric turn ID, timezone-aware timestamp, exact user input, exact assistant response, and a distinct NEXT TURN DIRECTIVE auxiliary section; optional durable facts may be included when useful. This is the sole file created for a normal turn. The record name and embedded identity provide the minimal lookup and recovery information; do not create a per-turn audit file, duplicate index, or transaction journal for routine writes. Report a verified save receipt in the conversation only after reading the record back.
+Each record contains simulation ID, branch ID, turn ID, timestamp when available, the exact input and response available to the runtime, and a distinct NEXT TURN DIRECTIVE. Read back the saved record and confirm identity, transcript, directive, and INDEX references before reporting success.
 
-Legacy `turn_audit.jsonl`, `index.json`, and transaction-journal files remain readable for existing saves and explicit management operations. Do not delete or migrate them automatically. An existing legacy index may be consulted during HOME > 再開, RECOVERY, or an explicit menu audit, but new-format normal turns do not update it.
-## CHRONICLE record
+CHRONICLE is editable. When the user explicitly asks to correct a turn, or confirms a serious omission or save error, preview the target and proposed corrected content, then update that record in place. Do not create an edit ledger, backup revision, or historical copy. Read back the changed record and update INDEX references/summaries when needed. Do not invent dialogue unavailable in the source context.
 
-One immutable UTF-8 TXT per turn: `chronicle_turn_000001_v001.txt`.
-Required: simulation ID, branch ID, turn ID, timezone-aware timestamp, exact user input, exact assistant response, and a distinct NEXT TURN DIRECTIVE auxiliary section with NEXT ACTION, CURRENT CONTEXT, ENTITY STATUS, KNOWLEDGE STATE, EXECUTION RULES, RESTRICTIONS, and CONTINUITY NOTES. Keep the transcript unchanged. Include events, state changes, provenance, and turn-end state only when they add useful information. The NEXT TURN DIRECTIVE is stored as a distinct auxiliary section and does not replace the transcript. Report the next turn ID and capture/write status in the conversation receipt, not as self-referential fields in the record.
+## ATLAS content
 
-## Optional legacy transaction journal
+ATLAS contains current valid configuration, not event chronology. Keep character and organization profiles, durable facts, relationships, premises, source labels, and concise cautions. Keep detailed conversations and transient event chronology in CHRONICLE. Do not split ATLAS into multiple files or store ATLAS edit history.
 
-An existing transaction journal can contain `transaction_id`, `idempotency_key`, `simulation_id`, `branch_id`, `turn_id`, `staging_path`, `final_path`, `stage`, `expected_length`, `digest` (only if actually computed), timestamps, and last error. Stages may include `PREPARED`, `WRITING`, `FILE_VERIFIED`, `INDEX_COMMITTED`, `COMPLETE`, and `ERROR`. Read or update it only for an explicit recovery or when a specific unresolved transaction is identified. Committed turn TXT files remain immutable.
+## NEXT TURN DIRECTIVE
 
-## Optional legacy CHRONICLE index
+Attach a refreshed directive to the CHRONICLE turn record. Include only needed next-step continuity: current context, active events, entity status, knowledge state, execution rules, restrictions, and references. Unknowns remain UNKNOWN. The directive is supplemental and does not replace transcript text or canonical current settings in ATLAS.
 
-Older saves may include an index with `turn_id`, `branch_id`, `path`, `status`, `verified_at`, and optional computed `digest`. Keep it for backwards compatibility. New-format saves rely on immutable turn files and the latest verified conversation receipt; do not create or update a second index as part of a normal turn.
+## STATE and VOLT compatibility
 
-## Optional STATE projection
+STATE remains a derived management projection for explicit workflows. It is not a substitute for ATLAS, INDEX, or CHRONICLE and is not a normal-turn requirement unless a current DIVE instruction specifically requires it. VOLT snapshots remain immutable generations. A snapshot captures the source file contents at backup time; restoring it follows the VOLT preview and explicit approval workflow and may replace current mutable DIVE files only as the approved restore plan specifies. VOLT operation records are operational recovery data, not edit histories for ATLAS, INDEX, or CHRONICLE.
 
-Legacy or management workflows may have `state/current_state.json` and optionally `state/current_state.md`.
-Fields: schema_version, simulation_id, branch_id, as_of_turn, updated_at, source_chronicle_records[], atlas_revisions[], world_time, current_scene, locations[], characters[], active_events[], open_decisions[], unresolved_conflicts[], warnings[], prior_turn_dialogue, and provenance.
-Character fields are sparse and evidence-based. Keep objective facts separate from character knowledge. Every material value includes provenance and certainty. UNKNOWN remains explicit. STATE is not created or synchronized during ordinary narrative turns; create/update it only when an explicit status, audit, branch, or recovery operation requires it.
+## Legacy compatibility
 
-## INDEX projection
+Existing versioned CHRONICLE files, older indexes, correction ledgers, state projections, and transaction files are legacy inputs. Do not delete, rename, bulk-convert, or treat an old index as current-format without a user-requested migration preview. Preserve all existing content unless a user explicitly approves a change. New-format writes follow the single ATLAS / single INDEX / turn-record layout above.
 
-INDEX means Information Navigation & Data EXplorer. It is an optional, derived, branch-specific per-character knowledge retrieval view, not a canonical source. Each person/fact record stores character_id, fact_id or stable fact reference, one current flag (KNOWN, UNKNOWN, SUSPECTED, MISUNDERSTOOD, FORGOTTEN, or UNCONFIRMED), source record or ATLAS reference, acquired_at, method, first_reaction, and optional informer/confidence. Keep objective world facts separate from character knowledge and preserve branch isolation. Rebuild/update only for explicit queries or management operations; never write INDEX in an ordinary turn. Necessary turn continuity updates belong in the NEXT TURN DIRECTIVE attached to its single CHRONICLE TXT.
 ## Status rules
 
-- CHRONICLE SUCCESS only after the single turn record has been read back and matched.
-- A legacy index, when present, is not proof of a record whose contents have not been checked.
-- STATE CURRENT only when its source turn and ATLAS revisions match verified sources; otherwise STALE.
-- ATLAS UPDATED / NOT REQUIRED / ERROR.
-- Audit is read-only unless repair is explicitly requested.
-
-
-新規シミュレーションの作成時に起動設定ファイルや代替マーカーは作成せず、Turn 1のCHRONICLE記録の読戻しで開始を確認します。STATE、索引、監査ログの新規作成をTurn 1保存の条件にしません。
-## Branch manifest
-
-`branches/<branch_id>.json` is management metadata, not a normal-turn file. It may reference inherited CHRONICLE record paths directly; an `inherited_chronicle_index_reference` is retained only for legacy branches that already use an index. Create/update a child branch manifest only for an explicit rewind. Parent CHRONICLE records remain immutable; child records start at fork_turn_id + 1.
-
-## Correction ledger
-
-`chronicle/corrections.jsonl` is optional management data created only when a user confirms a correction. Entries carry correction_id, simulation_id, branch_id, target_turn_id, effective_from_turn, original_record_reference, user_correction, scope, confirmed_at, and status. Never edit or replace the original CHRONICLE TXT.
-
-## Recoverable deletion
-
-`.dive-trash/<trash_id>/` holds the moved simulation root plus `trash_manifest.json` with simulation_id, original_relative_path, deleted_at, and move verification. Restore reuses the original path only when unoccupied. Permanent purge requires a preview and exact confirmation; no automatic retention purge.
-
-## Read-only VOLT continuity reference
-A continuity result is historical context, not persisted DIVE state. Preserve save_id, slot_id, generation, branch_id, last_included_turn, and integrity_status with extracted facts. Mark missing/conflicting facts UNKNOWN/WARNING. Never use this result to restore or rewrite DIVE STATE, CHRONICLE, or ATLAS.
+- `CHRONICLE SAVED` only after reading back the current turn record.
+- `INDEX READY` only after reading the single index and confirming it is readable; `INDEX INITIALIZED` only after full-source coverage is checked.
+- `INDEX HIT` requires opening and checking each relevant CHRONICLE source record.
+- `ATLAS UPDATED` only after reading back the updated single file; otherwise report `NOT REQUIRED`, `PENDING`, or `ERROR`.
+- Do not report a complete timeline when turn gaps or inaccessible records remain.

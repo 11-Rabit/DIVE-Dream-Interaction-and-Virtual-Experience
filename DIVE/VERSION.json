@@ -1,11 +1,11 @@
 {
   "name": "DIVE",
   "full_name": "Dream Interaction & Virtual Experience",
-  "managed_version": "4.0.2",
+  "managed_version": "4.1.0",
   "baseline_version": "1.0.0",
   "source_version": "2.0.0",
   "version_source": "ChatGPT plugin release",
-  "version_status": "synced_with_chatgpt_plugin",
+  "version_status": "synced_with_local_plugin_source",
   "versioning_scheme": "MAJOR.MINOR.PATCH",
   "internal_functions": [
     "CHRONICLE",
@@ -16,11 +16,12 @@
     "NEXT TURN DIRECTIVE"
   ],
   "notes": [
-    "4.0.2: ChatGPT Plugin Creatorの登録版に合わせて、Skill表示・バージョン情報・配布パッケージを同期。",
+    "4.1.0: ATLASを1ファイルの現在設定、INDEXを1ファイルのCHRONICLE目次、CHRONICLEをターン原文、NEXT TURN DIRECTIVEを引き継ぎ指示として分離。",
+    "4.1.0: ターン開始時のATLAS/INDEX/CHRONICLE直近10件読込とINDEX検索・原文参照を定義。",
+    "4.1.0: INDEX初期設定で全アクセス可能なCHRONICLEを分析し、1ファイルの目次を作成する手順を追加。",
+    "4.1.0: ユーザー確認後にCHRONICLEターンを上書き修正できるよう変更し、管理ファイルの編集履歴を廃止。",
     "4.0.0: BOOTを廃止し、起動・再開・中断をDIVEの手順に統合。",
     "4.0.0: VOLTを同一プラグイン内の独立Skillとして追加。",
-    "4.0.0: 各ターンのNEXT TURN DIRECTIVEを原文記録と同一CHRONICLE TXTに補助情報として付加。",
-    "4.0.0: STATE/INDEXを派生管理ビューとして定義し、通常ターンの追加ファイル処理から除外。",
     "旧版の詳細はCHANGELOG.mdを参照。",
     "利用者のシミュレーション履歴は外部データとして扱い、移行プレビューと承認なしに変更しない。"
   ]

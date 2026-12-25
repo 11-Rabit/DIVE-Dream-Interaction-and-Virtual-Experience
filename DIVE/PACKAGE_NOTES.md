@@ -1,20 +1,15 @@
-# DIVE 4.0.2 package notes
+# DIVE 4.1.0 package notes
 
-This package is synchronized with the current ChatGPT plugin release. It contains one plugin with the DIVE and VOLT Skills, plus their reference materials and registration metadata.
+This package implements the DIVE 4.1.0 information model and is intended for general use. It includes one plugin with the DIVE and VOLT Skills.
 
-## Current package
-- Plugin version: 4.0.2
-- BOOT is retired; DIVE instructions handle startup, resume, and pause.
-- VOLT is a separate Skill within the same plugin for explicit snapshot and backup operations.
-- Each story turn stores the exact transcript and seven-field NEXT TURN DIRECTIVE in one CHRONICLE TXT.
-- STATE and INDEX are derived management views, not routine per-turn file writes.
-- Host Skill selection is request-driven; plugin metadata cannot guarantee routing or direct calls between Skills.
+## Information model
+- ATLAS is one concise file of current valid settings.
+- INDEX is one table of contents mapping searchable topics to CHRONICLE turn IDs.
+- CHRONICLE contains actual turn transcripts and may be corrected in place through the explicit correction workflow.
+- NEXT TURN DIRECTIVE is a separate, refreshed continuity section.
+- No edit-history or prior-revision files are created for settings, indexes, or narrative records.
+- Ordinary turns read ATLAS, INDEX, the latest ten CHRONICLE turns, and source records returned by the INDEX search.
+- INDEX initial setup is a separate full-history management action; it reports incomplete source coverage.
+- VOLT snapshot generations remain immutable; restoring current files requires preview and explicit approval.
 
-## Package contents
-- `plugin.json` and `.codex-plugin/plugin.json`: plugin definitions
-- `skills/dive-simulation/`: DIVE instructions and references
-- `skills/volt/`: VOLT snapshot workflow
-- `assets/`: plugin icon
-- `VERSION.json`, `README.md`, and `CHANGELOG.md`: release details
-
-The package contains no individual simulation histories or user-specific simulation names. Refer to the repository CHANGELOG for verified historical changes.
+The package and README contain no user-specific simulation names or histories. The repository has no user CHRONICLE data, so no INDEX was initialized from personal simulation records in this release.

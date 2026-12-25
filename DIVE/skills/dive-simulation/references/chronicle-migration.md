@@ -15,10 +15,10 @@ Pokémon is explicitly out of scope. Do not inspect or modify its history as par
 
 1. Inventory accessible sources read-only. Record source location, simulation ID, branch, old turn ID, filename, and whether the file is readable.
 2. Preserve original user and assistant text exactly, chronological order, participants, branches, and corrections. Keep source files unchanged.
-3. Preview exact candidates, duplicate candidates, gaps, ambiguous ordering, and inaccessible records. No inference may fill missing dialogue or events.
+3. Preview exact candidates, duplicate candidates, gaps, ambiguous ordering, and inaccessible records. No inference may fill missing dialogue or events. Current-format records can be edited later only through the explicit correction/repair workflow.
 4. Deduplicate only when exact source content and identity prove two entries are the same. Similar wording alone is not proof. Keep a mapping from every old turn ID to its new simulation/branch/turn ID and cite the source record.
 5. Ask for explicit approval of the displayed migration plan before creating or changing target files.
-6. Write migrated entries as immutable CHRONICLE records in chronological order. Keep exact source text as the transcript; metadata and NEXT TURN DIRECTIVE are separate labeled fields. If no directive can be derived without inference, mark its unknown fields UNKNOWN and do not alter the transcript.
+6. Write migrated entries as CHRONICLE source records in chronological order. Keep exact source text as the transcript; metadata and NEXT TURN DIRECTIVE are separate labeled fields. If no directive can be derived without inference, mark its unknown fields UNKNOWN and do not alter the transcript.
 7. Read every created record back. Report VERIFIED records separately from gaps and ambiguous entries. A gap does not block verifying other exact records. Never call the full timeline continuous when it has gaps.
 8. Update ATLAS only for confirmed durable facts with provenance. Build/rebuild STATE and INDEX only if requested or needed for a specific management workflow; identify them as derived from source records and ATLAS.
 
